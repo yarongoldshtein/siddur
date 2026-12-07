@@ -34,7 +34,7 @@ val CITIES = listOf(
 )
 
 /** How dawn and nightfall are calculated. */
-enum class DawnMethod(val label: String) { DEGREES_16_1("16.1° (מקובל בלוחות בארץ)"), MINUTES_72("72 דקות לפני הנץ") }
+enum class DawnMethod(val label: String) { DEGREES_16_1("16.1°"), MINUTES_72("72 דקות לפני הנץ") }
 enum class NightMethod(val label: String) { DEGREES_8_5("8.5° (צאת הכוכבים)"), MINUTES_72("72 דקות אחרי השקיעה (ר\"ת)") }
 
 data class Zman(val name: String, val time: ZonedDateTime?, val note: String? = null)

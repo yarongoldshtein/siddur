@@ -1,8 +1,5 @@
 package com.yarongoldshtein.siddur
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,14 +18,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
 fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
-    val context = LocalContext.current
     val s by store.settings.collectAsState()
     var choosePlace by remember { mutableStateOf(false) }
 
@@ -85,21 +80,6 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
             Text("צאת הכוכבים", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             RadioRows(NightMethod.entries, s.night, { it.label }) { v -> store.update { it.copy(night = v) } }
 
-            SectionTitle("מקורות")
-            Siddur.get(context, s.nusach).sources.forEach { source ->
-                Column(Modifier.fillMaxWidth().clickable { openLink(context, source.url) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text("${source.title} – ${source.parts}")
-                    Text(if (source.license.startsWith("CC")) "רישיון ${source.license}, דרך Sefaria" else "${source.license}, דרך Sefaria", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            Column(Modifier.fillMaxWidth().clickable { openLink(context, "https://kosherjava.com") }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text("זמני היום ולוח השנה: KosherJava Zmanim")
-                Text("רישיון LGPL 2.1", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Column(Modifier.fillMaxWidth().clickable { openLink(context, "https://www.openstreetmap.org/copyright") }.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                Text("רשימת היישובים: OpenStreetMap")
-                Text("© OpenStreetMap contributors, רישיון ODbL", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
             Text(
                 "יש לבדוק את הזמנים מול לוח מוסמך לפני שסומכים עליהם להלכה.",
                 Modifier.padding(16.dp),
@@ -113,13 +93,3 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
 
 /** The text-size sample: words from the siddur without the Divine Name. */
 const val SAMPLE_TEXT = "מוֹדֶה אֲנִי לְפָנֶיךָ"
-
-/** Opens http(s) links in the browser; anything else is ignored. */
-fun openLink(context: android.content.Context, url: String) {
-    val uri = Uri.parse(url)
-    if (uri.scheme != "https" && uri.scheme != "http") return
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-    } catch (_: ActivityNotFoundException) {
-    }
-}
