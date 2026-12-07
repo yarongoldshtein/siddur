@@ -43,7 +43,7 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             Text(
-                "בָּרוּךְ אַתָּה יְהֹוָה",
+                SAMPLE_TEXT,
                 Modifier.padding(horizontal = 16.dp),
                 fontSize = (20 * s.textScale).sp,
                 fontFamily = if (s.font == TextFont.SERIF) FontFamily.Serif else FontFamily.SansSerif,
@@ -89,6 +89,10 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
                 Text("זמני היום ולוח השנה: KosherJava Zmanim")
                 Text("רישיון LGPL 2.1", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            Column(Modifier.fillMaxWidth().clickable { openLink(context, "https://www.openstreetmap.org/copyright") }.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text("רשימת היישובים: OpenStreetMap")
+                Text("© OpenStreetMap contributors, רישיון ODbL", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Text(
                 "יש לבדוק את הזמנים מול לוח מוסמך לפני שסומכים עליהם להלכה.",
                 Modifier.padding(16.dp),
@@ -99,6 +103,9 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
     }
     if (choosePlace) PlaceDialog(store, onDismiss = { choosePlace = false })
 }
+
+/** The text-size sample: words from the siddur without the Divine Name. */
+const val SAMPLE_TEXT = "מוֹדֶה אֲנִי לְפָנֶיךָ"
 
 /** Opens http(s) links in the browser; anything else is ignored. */
 fun openLink(context: android.content.Context, url: String) {

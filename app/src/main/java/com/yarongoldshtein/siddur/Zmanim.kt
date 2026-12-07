@@ -22,29 +22,15 @@ data class Place(val name: String, val latitude: Double, val longitude: Double, 
     }
 }
 
-private val ISRAEL = ZoneId.of("Asia/Jerusalem")
+val ISRAEL_ZONE: ZoneId = ZoneId.of("Asia/Jerusalem")
 
+/** The built-in places; the user can add more (see Places.kt). */
 val CITIES = listOf(
-    Place("ירושלים", 31.7780, 35.2354, ISRAEL),
-    Place("תל אביב", 32.0853, 34.7818, ISRAEL),
-    Place("חיפה", 32.7940, 34.9896, ISRAEL),
-    Place("באר שבע", 31.2518, 34.7913, ISRAEL),
-    Place("בני ברק", 32.0807, 34.8338, ISRAEL),
-    Place("פתח תקווה", 32.0840, 34.8878, ISRAEL),
-    Place("ראשון לציון", 31.9730, 34.7925, ISRAEL),
-    Place("אשדוד", 31.8044, 34.6553, ISRAEL),
-    Place("נתניה", 32.3215, 34.8532, ISRAEL),
-    Place("רחובות", 31.8928, 34.8113, ISRAEL),
-    Place("מודיעין", 31.8980, 35.0104, ISRAEL),
-    Place("בית שמש", 31.7470, 34.9881, ISRAEL),
-    Place("אלעד", 32.0522, 34.9511, ISRAEL),
-    Place("ביתר עילית", 31.6979, 35.1153, ISRAEL),
-    Place("אריאל", 32.1046, 35.1745, ISRAEL),
-    Place("צפת", 32.9646, 35.4960, ISRAEL),
-    Place("טבריה", 32.7922, 35.5312, ISRAEL),
-    Place("עפולה", 32.6070, 35.2890, ISRAEL),
-    Place("אשקלון", 31.6688, 34.5743, ISRAEL),
-    Place("אילת", 29.5577, 34.9519, ISRAEL),
+    Place("ירושלים", 31.7780, 35.2354, ISRAEL_ZONE),
+    Place("תל אביב", 32.0853, 34.7818, ISRAEL_ZONE),
+    Place("חיפה", 32.7940, 34.9896, ISRAEL_ZONE),
+    Place("אילת", 29.5577, 34.9519, ISRAEL_ZONE),
+    Place("חריש", 32.4596, 35.0511, ISRAEL_ZONE),
 )
 
 /** How dawn and nightfall are calculated. */

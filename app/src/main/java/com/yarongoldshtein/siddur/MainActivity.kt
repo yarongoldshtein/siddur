@@ -54,6 +54,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val store = SettingsStore.get(this)
+        // The locality list names the phone's location ("ליד …"); about 70 KB, read once.
+        Localities.load(this)
         setContent {
             val settings by store.settings.collectAsState()
             SiddurTheme(settings.theme) {
@@ -133,7 +135,7 @@ fun WelcomeScreen(store: SettingsStore, onDone: () -> Unit) {
         Text("הסידור מציג לבד את מה שאומרים היום: יעלה ויבוא, על הניסים, עננו, תחנון, הלל, ספירת העומר ועוד.")
         Text(
             "כדי לחשב את זמני היום לפי המקום שלך, האפליקציה מבקשת מיקום מקורב בלבד. " +
-                "המיקום נשאר בטלפון ולא נשלח לשום מקום. אפשר גם לבחור עיר.",
+                "המיקום נשאר בטלפון ולא נשלח לשום מקום. אפשר גם לבחור מקום.",
         )
         if (refused) Text("בסדר. הזמנים יחושבו לפי ${store.settings.value.city.name}, ואפשר לשנות בכל זמן.", color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(4.dp))
@@ -143,7 +145,7 @@ fun WelcomeScreen(store: SettingsStore, onDone: () -> Unit) {
             }
         }
         OutlinedButton(onClick = { choosePlace = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("בחירת עיר (עכשיו: ${store.settings.collectAsState().value.city.name})")
+            Text("בחירת מקום (עכשיו: ${store.settings.collectAsState().value.city.name})")
         }
         Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("להמשיך") }
     }

@@ -19,15 +19,37 @@ data class Settings(
     val showNotes: Boolean = false,
     val gender: Gender = Gender.MALE,
     val inIsrael: Boolean = true,
-    /** Use the phone's approximate location; otherwise [cityIndex]. */
+    /** Use the phone's approximate location; otherwise the place named [placeName]. */
     val useLocation: Boolean = false,
-    val cityIndex: Int = 0,
+    val placeName: String = CITIES[0].name,
+    /** Places the user added, after the built-in [CITIES]. */
+    val customPlaces: List<SavedPlace> = emptyList(),
     val lastLatitude: Double? = null,
     val lastLongitude: Double? = null,
     val dawn: DawnMethod = DawnMethod.DEGREES_16_1,
     val night: NightMethod = NightMethod.DEGREES_8_5,
 ) {
-    val city: Place get() = CITIES.getOrElse(cityIndex) { CITIES[0] }
+    /** The built-in places, then the added ones. */
+    val places: List<Place> get() = CITIES + customPlaces.map { it.toPlace() }
+
+    /** The chosen place; Jerusalem if it no longer exists. */
+    val city: Place get() = places.firstOrNull { it.name == placeName } ?: CITIES[0]
+
+    fun isCustom(name: String): Boolean = customPlaces.any { it.name == name }
+
+    /** Adds [place] (under a name not yet used) and chooses it; a place already in the list is just chosen. */
+    fun withPlace(place: Place): Settings {
+        places.firstOrNull { it.name == place.name.trim() && it.distanceKm(place.latitude, place.longitude) < 3 }
+            ?.let { return copy(placeName = it.name, useLocation = false) }
+        val name = uniqueName(place.name.trim(), places.map { it.name })
+        return copy(customPlaces = customPlaces + SavedPlace.of(place.copy(name = name)), placeName = name, useLocation = false)
+    }
+
+    /** Removes an added place; if it was chosen, Jerusalem is chosen instead. */
+    fun withoutPlace(name: String): Settings = copy(
+        customPlaces = customPlaces.filterNot { it.name == name },
+        placeName = if (placeName == name) CITIES[0].name else placeName,
+    )
 
     /** The place zmanim are calculated for. */
     val place: Place
@@ -35,8 +57,9 @@ data class Settings(
             val lat = lastLatitude
             val lon = lastLongitude
             if (!useLocation || lat == null || lon == null) return city
-            val nearest = CITIES.minBy { it.distanceKm(lat, lon) }
-            val name = if (nearest.distanceKm(lat, lon) < 15) "ליד ${nearest.name}" else "המיקום שלי"
+            val near = Localities.nearest(lat, lon)?.name
+                ?: CITIES.minBy { it.distanceKm(lat, lon) }.takeIf { it.distanceKm(lat, lon) < 15 }?.name
+            val name = if (near != null) "ליד $near" else "המיקום שלי"
             return Place(name, lat, lon, ZoneId.systemDefault(), approximate = true)
         }
 }
@@ -62,7 +85,8 @@ class SettingsStore private constructor(context: Context) {
             gender = enum("gender", Gender.entries.toTypedArray(), d.gender),
             inIsrael = prefs.getBoolean("inIsrael", d.inIsrael),
             useLocation = prefs.getBoolean("useLocation", d.useLocation),
-            cityIndex = prefs.getInt("cityIndex", d.cityIndex),
+            placeName = prefs.getString("placeName", null) ?: d.placeName,
+            customPlaces = SavedPlace.decode(prefs.getString("customPlaces", null)),
             lastLatitude = prefs.getString("lastLatitude", null)?.toDoubleOrNull(),
             lastLongitude = prefs.getString("lastLongitude", null)?.toDoubleOrNull(),
             dawn = enum("dawn", DawnMethod.entries.toTypedArray(), d.dawn),
@@ -84,7 +108,9 @@ class SettingsStore private constructor(context: Context) {
             .putString("gender", s.gender.name)
             .putBoolean("inIsrael", s.inIsrael)
             .putBoolean("useLocation", s.useLocation)
-            .putInt("cityIndex", s.cityIndex)
+            .putString("placeName", s.placeName)
+            .putString("customPlaces", SavedPlace.encode(s.customPlaces))
+            .remove("cityIndex")
             .putString("lastLatitude", s.lastLatitude?.toString())
             .putString("lastLongitude", s.lastLongitude?.toString())
             .putString("dawn", s.dawn.name)

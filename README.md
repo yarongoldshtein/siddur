@@ -15,11 +15,12 @@ An Android siddur (nusach Sefard) for the weekday services: Shacharit, Mincha an
 - **Torah reading** – the text of the day's reading, divided into aliyot: on Monday and Thursday the start of the coming parasha, and the readings of Rosh Chodesh, Chanukah, Purim, fast days (also at Mincha, with the haftara), Tisha B'Av and Chol HaMoed, in Israel or outside it.
 - **Reading** – adjustable text size and font, light/dark theme, the screen stays on, a table of contents, a date picker to read another day's service, and the reading position is kept for 3 hours. Arvit from midday on belongs to the next Hebrew day.
 - **זמני היום** – dawn, misheyakir, sunrise, latest Shma and tefila (MGA and GRA), midday, mincha gedola and ketana, plag, sunset and nightfall for any date, with a countdown to the next one. Choose dawn and nightfall opinions in Settings.
-- **Place** – your approximate location (optional) or one of 20 Israeli cities. Jerusalem is detected for Shushan Purim.
+- **Place** – your approximate location (optional), Jerusalem, Tel Aviv, Haifa, Eilat or Harish, or a place you add: from a built-in list of about 1,750 Israeli localities, your current location, or an online search (on phones with a geocoding service; for a place abroad you choose its time zone). Added places can be deleted. Jerusalem is detected for Shushan Purim.
 
 ## Privacy
 
 - The approximate-location permission is optional. The location is rounded to about 1 km, used only on the phone to calculate zmanim, and never sent anywhere.
+- The online place search, only when you press it, sends the text you typed to the phone's geocoding service (usually Google's). The built-in list needs no connection.
 - The app has no internet permission.
 
 ## Disclaimer
@@ -33,6 +34,7 @@ The zmanim and the day's insertions are calculated automatically and may contain
   - "Torat Emet 357" – [CC-BY-NC](https://creativecommons.org/licenses/by-nc/4.0/) – Hallel, Hoshanot, the Torah readings, and Mussaf for Rosh Chodesh and Chol HaMoed. Because of this part, the app may not be used commercially.
   - "Tanach with Nikkud" – public domain – the Tisha B'Av morning reading and haftara.
 - Calendar and zmanim: [KosherJava Zmanim](https://github.com/KosherJava/zmanim) – LGPL 2.1.
+- Locality list (`app/src/main/assets/places.json`): © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). Rebuilt with `python3 tools/build_places.py` (needs `pip install osmium`).
 
 ### Rebuilding the text
 
