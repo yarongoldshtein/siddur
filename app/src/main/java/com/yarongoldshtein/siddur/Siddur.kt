@@ -38,6 +38,8 @@ data class Item(
     @SerialName("c") val cond: String? = null,
     /** An alternative version of ordinary text: shown or hidden, but never labeled. */
     @SerialName("q") val quiet: Int = 0,
+    /** Shown only on its own day, even when every day-dependent passage is shown: a Torah reading, a Hoshana. */
+    @SerialName("x") val onlyWhenSaid: Int = 0,
 ) {
     val isPrayer get() = kind == "p"
     val isHeading get() = kind == "h"

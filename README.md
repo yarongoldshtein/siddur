@@ -8,9 +8,11 @@ An Android siddur (nusach Sefard) for the weekday services: Shacharit, Mincha an
 - **Only what is said today** – the app works out each day's insertions and shows only them:
   - משיב הרוח / מוריד הטל, ותן טל ומטר / ותן ברכה (in Israel from 7 Cheshvan, outside Israel from December);
   - יעלה ויבוא, על הניסים (Chanukah, Purim – 15 Adar in Jerusalem), עננו on fast days, עשרת ימי תשובה changes and אבינו מלכנו;
-  - Tachanun (with והוא רחום on Monday and Thursday), the Torah-reading service, half or full Hallel, Rosh Chodesh Mussaf, the song of the day, לדוד ה' אורי from Elul, מזמור לתודה, למנצח;
+  - Tachanun (with והוא רחום on Monday and Thursday), half or full Hallel, the song of the day, לדוד ה' אורי from Elul, מזמור לתודה, למנצח;
+  - Mussaf for Rosh Chodesh and Chol HaMoed (with the day's sacrifices and Birkat Kohanim), and the day's Hoshana on Sukkot, all of them on Hoshana Rabba;
   - אתה חוננתנו and ויהי נועם on Saturday night, and tonight's Omer count.
-  Settings can turn this off to show the whole text, with day-dependent passages marked.
+  Settings can turn this off to show the whole text, with day-dependent passages marked. The Torah readings, the Hoshanot and the day's sacrifices are always shown for today only.
+- **Torah reading** – the text of the day's reading, divided into aliyot: on Monday and Thursday the start of the coming parasha, and the readings of Rosh Chodesh, Chanukah, Purim, fast days (also at Mincha, with the haftara), Tisha B'Av and Chol HaMoed, in Israel or outside it.
 - **Reading** – adjustable text size and font, light/dark theme, the screen stays on, a table of contents, a date picker to read another day's service, and the reading position is kept for 3 hours. Arvit from midday on belongs to the next Hebrew day.
 - **זמני היום** – dawn, misheyakir, sunrise, latest Shma and tefila (MGA and GRA), midday, mincha gedola and ketana, plag, sunset and nightfall for any date, with a countdown to the next one. Choose dawn and nightfall opinions in Settings.
 - **Place** – your approximate location (optional) or one of 20 Israeli cities. Jerusalem is detected for Shushan Purim.
@@ -28,7 +30,8 @@ The zmanim and the day's insertions are calculated automatically and may contain
 
 - Prayer text: *Siddur Sefard* on [Sefaria](https://www.sefaria.org/Siddur_Sefard):
   - "The Metsudah siddur, 1981" – [CC-BY](https://creativecommons.org/licenses/by/3.0/) – the weekday services.
-  - "Torat Emet 357" – [CC-BY-NC](https://creativecommons.org/licenses/by-nc/4.0/) – Hallel and Rosh Chodesh Mussaf. Because of this part, the app may not be used commercially.
+  - "Torat Emet 357" – [CC-BY-NC](https://creativecommons.org/licenses/by-nc/4.0/) – Hallel, Hoshanot, the Torah readings, and Mussaf for Rosh Chodesh and Chol HaMoed. Because of this part, the app may not be used commercially.
+  - "Tanach with Nikkud" – public domain – the Tisha B'Av morning reading and haftara.
 - Calendar and zmanim: [KosherJava Zmanim](https://github.com/KosherJava/zmanim) – LGPL 2.1.
 
 ### Rebuilding the text
@@ -39,10 +42,13 @@ The zmanim and the day's insertions are calculated automatically and may contain
 python3 tools/build_siddur.py
 ```
 
+The unit tests check the day's Torah reading against ten years of readings from [Hebcal](https://www.hebcal.com), in Israel and outside it. `tools/hebcal_reference.py` downloads them into `app/src/test/resources/hebcal_readings.json`. Where the siddur's own rules differ from Hebcal's, the app follows the siddur:
+
+- In Israel, every aliyah of Chol HaMoed Sukkot reads the day's sacrifice.
+- When Shabbat falls on 17 Nisan, the weekdays of Chol HaMoed Pesach read קדש לי, אם כסף, במדבר סיני.
+
 ## Not included
 
-- The Torah reading itself, and the fast-day Mincha reading.
-- Mussaf for Chol HaMoed (the app shows a note instead).
 - Shabbat and festival services.
 
 ## Build

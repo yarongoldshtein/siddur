@@ -36,7 +36,7 @@ class SiddurDataTest {
 
     @Test
     fun sourcesAreCredited() {
-        assertEquals(setOf("CC-BY", "CC-BY-NC"), SIDDUR.sources.map { it.license }.toSet())
+        assertEquals(setOf("CC-BY", "CC-BY-NC", "נחלת הכלל"), SIDDUR.sources.map { it.license }.toSet())
     }
 
     @Test

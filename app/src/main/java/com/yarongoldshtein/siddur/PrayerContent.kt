@@ -32,7 +32,7 @@ class PrayerContent(text: ServiceText, rules: DayRules, autoInsertions: Boolean,
             part.items.forEachIndexed { i, item ->
                 if (item.isNote && !showNotes) return@forEachIndexed
                 val on = partOn && rules.isOn(item.cond)
-                if (!on && autoInsertions) return@forEachIndexed
+                if (!on && (autoInsertions || item.onlyWhenSaid == 1)) return@forEachIndexed
                 val label = if (item.quiet == 1 || item.isHeading) null else rules.label(item.cond)
                 rows += Row.Text(partStart + 1 + i, item, label, on)
             }

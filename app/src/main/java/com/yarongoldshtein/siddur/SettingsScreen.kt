@@ -82,7 +82,7 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
             Siddur.get(context).sources.forEach { source ->
                 Column(Modifier.fillMaxWidth().clickable { openLink(context, source.url) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text("${source.title} – ${source.parts}")
-                    Text("רישיון ${source.license}, דרך Sefaria", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (source.license.startsWith("CC")) "רישיון ${source.license}, דרך Sefaria" else "${source.license}, דרך Sefaria", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Column(Modifier.fillMaxWidth().clickable { openLink(context, "https://kosherjava.com") }.padding(horizontal = 16.dp, vertical = 8.dp)) {

@@ -3,8 +3,9 @@
 
 Sources (both on Sefaria, https://www.sefaria.org/Siddur_Sefard):
   * "The Metsudah siddur, 1981" (CC-BY) for the three weekday services.
-  * "Torat Emet 357" (CC-BY-NC) for Hallel and Rosh Chodesh Mussaf, which the
-    Metsudah version on Sefaria does not have.
+  * "Torat Emet 357" (CC-BY-NC) for what the Metsudah version on Sefaria does not
+    have: Hallel, Hoshanot, the Torah readings, and Mussaf for Rosh Chodesh and Chol HaMoed.
+  * "Tanach with Nikkud" (public domain) for the Tisha B'Av morning reading and haftara.
 
 Usage:
   python3 tools/build_siddur.py          # downloads into tools/.cache once, then builds
@@ -27,16 +28,17 @@ OUT = os.path.join(ROOT, "app", "src", "main", "assets", "siddur.json")
 
 METSUDAH = "The Metsudah siddur, 1981"
 TORAT_EMET = "Torat Emet 357"
+TANACH = "Tanach with Nikkud"
 
 NIKKUD = re.compile(r"[ְ-ׇּׁׂ]")
 HEBREW_LETTER = re.compile(r"[א-ת]")
 TAG = re.compile(r"<[^>]+>")
 
 
-def fetch(section, version):
+def fetch(section, version, book="Siddur Sefard"):
     """Returns the list of paragraphs of one Sefaria section, cached on disk."""
     os.makedirs(CACHE, exist_ok=True)
-    ref = f"Siddur Sefard, {section}"
+    ref = f"{book}, {section}" if book else section
     path = os.path.join(CACHE, re.sub(r"[^A-Za-z0-9]+", "_", ref) + ".json")
     if not os.path.exists(path):
         url = ("https://www.sefaria.org/api/v3/texts/" + urllib.parse.quote(ref)
@@ -161,6 +163,167 @@ def chunk_cond(cond, chunk, quiet=False):
     return chunk
 
 
+def only_when_said(chunk):
+    """Marks text that is shown only on its own day, even when the app shows every
+    day-dependent passage: the Torah readings, the Hoshanot and the day's sacrifices."""
+    for it in chunk:
+        it["x"] = 1
+    return chunk
+
+
+# ---------------------------------------------------------------- Torah readings
+ALIYAH = re.compile(r"<small>\s*(כהן|לוי|ישראל|שני|שלישי|רביעי)\s*</small>\s*(-\s*מפטיר)?")
+
+
+def aliyot(html, cond, first="כהן", maftir=False, levi_at_bold=None):
+    """One reading paragraph, split into its aliyot: a short label before each part.
+    levi_at_bold: the source marks the start of the second aliyah only by this bold word (counting from 0)."""
+    s = clean(html)
+    if levi_at_bold:
+        bold = [m.start() for m in re.finditer("<b>", s)][levi_at_bold]
+        s = s[:bold] + "<small>לוי</small> " + s[bold:]
+    out = []
+    label, pos = first, 0
+    for m in ALIYAH.finditer(s):
+        out += [item("i", label, cond), item("p", s[pos:m.start()].strip(), cond)]
+        label = m.group(1) + (" - מפטיר" if maftir and m.group(2) else "")
+        pos = m.end()
+    out += [item("i", label, cond), item("p", s[pos:].strip(), cond)]
+    return [it for it in out if plain(it["t"]).strip()]
+
+
+def verses(ref):
+    """A range of verses from the public-domain Tanach, as one paragraph."""
+    text = fetch(ref, TANACH, book=None)
+    flat = []
+    for v in text:
+        flat += v if isinstance(v, list) else [v]
+    s = " ".join(re.sub(r"\{[פס]\}", "", plain(clean(v))).strip() for v in flat)
+    return re.sub(r"\s+", " ", s).replace("׀ ", "").strip()
+
+
+TR = "Torah Readings, "
+te = lambda section: fetch(section, TORAT_EMET)
+
+# Monday and Thursday: the start of each parasha, in Torah order (R_P1 .. R_P54).
+weekly = te(TR + "Torah Reading for Shabbat Mincha & Monday, Thursday")
+mon_thu, n = [], 0
+for i in range(2, len(weekly), 2):
+    n += 1
+    cond = f"R_P{n}"
+    mon_thu += [item("h", plain(weekly[i]).strip(), cond)] + aliyot(weekly[i + 1], cond)
+assert n == 54, n
+
+rc_text = te(TR + "Torah Reading for Rosh Chodesh")[1]
+rosh_chodesh = [item("h", "קריאה לראש חודש", "R_RC")] + aliyot(rc_text, "R_RC", levi_at_bold=1)
+# The fourth aliyah of Rosh Chodesh Tevet is the Chanukah reading.
+fourth = next(i for i, it in enumerate(rosh_chodesh) if it["t"] == "רביעי")
+for it in rosh_chodesh[fourth:]:
+    it["c"] = "R_RC&!CHANUKAH"
+
+chanukah_text = te("Chanukah, Torah Reading")
+chanukah = []
+for day, (heading, rules, reading) in enumerate([(3, 4, 5), (6, 7, 8), (9, None, 10), (11, None, 12), (13, None, 14),
+                                                 (15, None, 16), (17, None, 18), (19, 20, 21)], start=1):
+    cond = f"R_CH{day}"
+    chanukah.append(item("h", plain(chanukah_text[heading]).strip(), cond + "&!RC"))
+    if rules:
+        chanukah.append(item("i", plain(chanukah_text[rules]).strip(), cond + "&!RC"))
+    body = clean(chanukah_text[reading])
+    label = "כהן / שלישי" if "כהן / שלישי" in plain(body)[:20] else "כהן"
+    body = re.sub(r"^(<b>)*כהן / שלישי", "", body)
+    chanukah += [item("i", label, cond + "&!RC"), item("i", "רביעי", cond + "&RC"), item("p", body, cond)]
+
+purim = [item("h", "קריאה לפורים", "R_PURIM")] + aliyot(te("Purim, Torah Reading")[1], "R_PURIM")
+
+fast_text = te(TR + "Fast Day Torah Reading")[1]
+fast_morning = [item("h", "קריאה לתענית ציבור", "R_FAST")] + aliyot(fast_text, "R_FAST")
+fast_mincha = [item("h", "קריאה לתענית ציבור", None)] + aliyot(fast_text, None, maftir=True)
+
+tisha_bav = [item("h", "קריאה לתשעה באב בשחרית", "R_TB"),
+             item("i", "כהן", "R_TB"), item("p", verses("Deuteronomy 4:25-29"), "R_TB"),
+             item("i", "לוי", "R_TB"), item("p", verses("Deuteronomy 4:30-35"), "R_TB"),
+             item("i", "שלישי - מפטיר", "R_TB"), item("p", verses("Deuteronomy 4:36-40"), "R_TB")]
+
+pesach_text = te(TR + "Torah Reading for Chol Hamoed Pesach")
+PESACH_READINGS = ["שור או כשב", "קדש לי כל בכור", "אם כסף תלוה", "פסל לך", "במדבר סיני"]
+pesach = []
+for n, start in enumerate([1, 7, 13, 19, 25], start=1):
+    cond = f"R_PES{n}"
+    pesach += [item("h", f"קריאה לחול המועד פסח: {PESACH_READINGS[n - 1]}", cond),
+               item("i", "מוציאים שני ספרי תורה, וקוראים בספר הראשון לשלושה עולים:", cond),
+               item("i", plain(pesach_text[start + 2]).strip(), cond)]
+    pesach += aliyot(pesach_text[start + 3], cond)
+    pesach += [item("i", "רביעי, בספר השני:", cond), item("p", clean(pesach_text[start + 5]), cond)]
+
+sukkot_text = te(TR + "Torah Reading for Chol Hamoed Sukkot")
+sukkot_day = {d: clean(sukkot_text[d]) for d in range(2, 8)}  # the sacrifice of the d-th day of Sukkot
+sukkot = []
+for date in range(16, 22):  # in Israel every aliyah reads the day's sacrifice
+    cond = f"R_SUKI{date}"
+    sukkot += [item("h", "קריאה לחול המועד סוכות", cond),
+               item("i", "קוראים לכל אחד מארבעת העולים:", cond), item("p", sukkot_day[date - 14], cond)]
+for date in range(17, 22):  # outside Israel, the day in doubt too
+    cond = f"R_SUKD{date}"
+    n = date - 15
+    days = [5, 6, 7, 6] if date == 21 else [n, n + 1, n + 2, n]
+    sukkot.append(item("h", "קריאה לחול המועד סוכות", cond))
+    for label, d in zip(["כהן", "לוי", "שלישי", "רביעי"], days):
+        sukkot += [item("i", label, cond), item("p", sukkot_day[d], cond)]
+        if label == "רביעי":
+            sukkot.append(item("p", sukkot_day[d + 1], cond))
+
+readings = only_when_said(mon_thu + rosh_chodesh + chanukah + purim + fast_morning + tisha_bav + pesach + sukkot)
+
+
+def haftara(text, cond):
+    """A haftara with the blessings before it and the weekday blessings after it."""
+    blessings = items("Shabbat Morning Services, Haftarah Blessings", TORAT_EMET, hi=5)
+    return chunk_cond(cond, blessings[:2] + [item("h", "הפטרה", None), item("p", text, None)] + blessings[2:]) \
+        if cond else blessings[:2] + [item("h", "הפטרה", None), item("p", text, None)] + blessings[2:]
+
+
+tisha_bav_haftara = only_when_said(haftara(verses("Jeremiah 8:13-9:23"), "R_TB"))
+fast_haftara = haftara(clean(te(TR + "Fast Day Mincha Haftara")[1]), None)
+
+# ---------------------------------------------------------------- Hoshanot
+hosh = te("Sukkot, First Day & Chol HaMoed")
+# HOSH1..HOSH6: למען אמתך, אבן שתיה, אום אני חומה, אדון המושיע, אערוך שועי, אל למושעות
+hoshanot = items("Sukkot, First Day & Chol HaMoed", TORAT_EMET, lo=1, hi=35, skip={6, 11, 16, 21, 26, 31}, conds={
+    (1, 5): "!HOSHANA_RABBA", (7, 10): "HOSH1", (12, 15): "HOSH2", (17, 20): "HOSH3",
+    (22, 25): "HOSH4", (27, 30): "HOSH5", (32, 35): "HOSH6",
+})
+for it in hoshanot:
+    if it.get("c", "").startswith("HOSH"):
+        it["x"] = 1
+hoshana_rabba = items("Sukkot, Hoshana Rabba", TORAT_EMET, lo=1, hi=45)
+beating = items("Sukkot, Hoshana Rabba", TORAT_EMET, lo=46, hi=48)
+
+# ---------------------------------------------------------------- Mussaf
+birkat_kohanim = [(it["k"], it["t"], None) for it in items("Weekday Shacharit, Amidah", lo=108, hi=114)]
+seasons = [("p", "מוֹרִיד הַטָּל.", "MORID_TAL"), ("p", "מַשִּׁיב הָרוּחַ וּמוֹרִיד הַגֶּשֶׁם.", "MASHIV")]
+festival_mussaf = fetch("Holidays, Yom Tov Musaf Amidah", TORAT_EMET)
+continuation = clean(festival_mussaf[26])
+# "בשמיני עצרת: שמיני חג עצרת הזה, נעשה ונקריב...": the words after the festival's name belong to every festival.
+continuation = " ".join(re.sub(r"^<small>\s*<small>[^<]*</small>", "", continuation).split()[3:]).removesuffix("</small>")
+sukkot_sacrifices = {(47 + 4 * (d - 2), 48 + 4 * (d - 2)): f"SKORBAN{d}" for d in range(2, 8)}
+moed_mussaf = items("Holidays, Yom Tov Musaf Amidah", TORAT_EMET, lo=1, hi=103,
+                    skip={17, 19, 24, 27, 28, *range(29, 41), 44, *range(46, 74, 4), *range(49, 74, 4), *range(70, 75)},
+                    conds={
+                        (8, 9): "HOSHANA_RABBA", (10, 11): "!HOSHANA_RABBA",
+                        16: "PESACH", 18: "SUKKOT", 23: "PESACH", 25: "SUKKOT",
+                        (41, 43): "PESACH", 45: "SUKKOT&DIASPORA", **sukkot_sacrifices,
+                    }, override={
+                        5: seasons,
+                        7: [("i", "בחזרת הש\"ץ אומרים כתר:", None)],
+                        26: [("p", continuation, None)],
+                        83: [("i", "בחזרת הש\"ץ כשהוא אומר מודים, אומרים הקהל:", None)],
+                        87: birkat_kohanim,
+                    })
+for it in moed_mussaf:
+    if it.get("c", "").startswith("SKORBAN"):
+        it["x"] = 1
+
 # ---------------------------------------------------------------- Shacharit
 S = "Weekday Shacharit, "
 
@@ -188,10 +351,15 @@ shacharit = [
         (96, 97): "ALHANISSIM", (98, 99): "CHANUKAH", (100, 101): "PURIM", 102: "ALHANISSIM",
         (103, 105): "AYT", (117, 119): "AYT",
     })),
-    part("הלל", items("Rosh Chodesh, Hallel", TORAT_EMET, skip={0}, conds={
+    part("הלל", items("Rosh Chodesh, Hallel", TORAT_EMET, hi=27, skip={0}, conds={
         (5, 6): "HALLEL_SHALEM", (8, 9): "HALLEL_SHALEM", (25, 26): "RC",
+    }), cond="HALLEL"),
+    part("הושענות", chunk_cond("!HOSHANA_RABBA", hoshanot, quiet=True),
+         chunk_cond("HOSHANA_RABBA", hoshana_rabba, quiet=True), cond="HOSHANOT"),
+    part("קדיש אחרי הלל", items("Rosh Chodesh, Hallel", TORAT_EMET, lo=28, conds={
         31: "CHANUKAH", (32, 34): "!CHANUKAH",
     }), cond="HALLEL"),
+    part("חבטת ערבה", beating, cond="HOSHANA_RABBA"),
     part("תחנון", items(S + "Tachanun"), cond="TACHANUN"),
     part("אבינו מלכנו", items(S + "Avinu Malkeinu", conds={
         (4, 5): "AYT", (6, 7): "FAST", (22, 27): "AYT", (28, 33): "FAST",
@@ -200,17 +368,23 @@ shacharit = [
          items(S + "For Monday & Thursday", hi=24, conds={(1, 19): "MON_THU"}), cond="TACHANUN"),
     part("חצי קדיש", items(S + "For Monday & Thursday", lo=25, hi=29), cond="!HALLEL"),
     part("קריאת התורה",
-         items(S + "Torah Reading", conds={(0, 1): "MON_THU&TACHANUN", (34, 39): "MON_THU&TACHANUN"}),
+         items(S + "Torah Reading", hi=23, conds={(0, 1): "MON_THU&TACHANUN"}),
+         readings,
+         items(S + "Torah Reading", lo=24, hi=33),
+         tisha_bav_haftara,
+         items(S + "Torah Reading", lo=34, conds={(34, 39): "MON_THU&TACHANUN"}),
          items(S + "Ashrei", lo=23, hi=29), cond="TORAH"),
     part("אשרי ובא לציון", items(S + "Ashrei", hi=22, conds={(1, 3): "LAMNATZEACH", (20, 22): "!MUSSAF"})),
-    part("מוסף לראש חודש", items("Rosh Chodesh, Mussaf", TORAT_EMET, hi=43, skip={0, 1, 26}, conds={
+    part("מוסף לראש חודש", items("Rosh Chodesh, Mussaf", TORAT_EMET, hi=43, skip={0, 1}, conds={
         (21, 24): "CHANUKAH",
     }, override={
         6: [("p", "מוֹרִיד הַטָּל.", "MORID_TAL"), ("p", "מַשִּׁיב הָרוּחַ וּמוֹרִיד הַגֶּשֶׁם.", "MASHIV")],
         8: [("i", "בחזרת הש\"ץ אומרים כתר:", None)],
         19: [("i", "בחזרת הש\"ץ כשהוא אומר מודים, אומרים הקהל:", None)],
         21: [("i", "בחנוכה אומרים כאן על הניסים:", None)],
-    }), cond="MUSSAF"),
+        26: birkat_kohanim,
+    }), cond="RC&MUSSAF"),
+    part("מוסף לחול המועד", moed_mussaf, cond="CHOL_HAMOED&MUSSAF"),
     part("שיר של יום",
          items(S + "Beit Yaakov", conds={1: "TACHANUN"}),
          items(S + "Song of the Day", conds={
@@ -226,7 +400,15 @@ M = "Weekday Mincha, "
 
 mincha = [
     part("קרבנות", items(M + "Korbanot", hi=21)),
-    part("אשרי וחצי קדיש", items(M + "Korbanot", lo=22)),
+    part("אשרי", items(M + "Korbanot", lo=22, hi=22)),
+    part("קריאת התורה",
+         items("Weekday Mincha, Torah Reading for Fast Day", TORAT_EMET, lo=1, hi=1),
+         items(S + "Torah Reading", lo=3, hi=23),
+         fast_mincha,
+         items(S + "Torah Reading", lo=31, hi=33),
+         fast_haftara,
+         items(S + "Ashrei", lo=23, hi=29), cond="TORAH"),
+    part("חצי קדיש", items(M + "Korbanot", lo=23)),
     part("עמידה", items(M + "Amidah", conds={
         (3, 5): "AYT", (9, 10): "MORID_TAL", (11, 12): "MASHIV", (15, 17): "AYT",
         35: "!AYT", (36, 38): "AYT", (47, 48): "FAST",
@@ -274,7 +456,10 @@ siddur = {
         {"title": "סידור מצודה (נוסח ספרד), 1981", "license": "CC-BY",
          "url": "https://www.sefaria.org/Siddur_Sefard", "parts": "שחרית, מנחה וערבית"},
         {"title": "תורת אמת 357", "license": "CC-BY-NC",
-         "url": "http://www.toratemetfreeware.com", "parts": "הלל ומוסף לראש חודש"},
+         "url": "http://www.toratemetfreeware.com",
+         "parts": "הלל, הושענות, קריאת התורה, ומוסף לראש חודש ולחול המועד"},
+        {"title": "תנ\"ך מנוקד", "license": "נחלת הכלל",
+         "url": "https://www.sefaria.org/texts/Tanakh", "parts": "קריאת התורה וההפטרה לתשעה באב בשחרית"},
     ],
     "services": [
         {"id": "shacharit", "title": "שחרית", "parts": shacharit},
