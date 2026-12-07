@@ -70,8 +70,8 @@ fun PrayerScreen(store: SettingsStore, service: Service, onBack: () -> Unit) {
         DayRules(date, service, settings.inIsrael, place.isJerusalem, settings.gender)
     }
     val text = remember { Siddur.get(context).service(service) }
-    val content = remember(rules, settings.autoInsertions, settings.showNotes) {
-        PrayerContent(text, rules, settings.autoInsertions, settings.showNotes)
+    val content = remember(rules, settings.autoInsertions, settings.showNotes, settings.censorName) {
+        PrayerContent(text, rules, settings.autoInsertions, settings.showNotes, settings.censorName)
     }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()

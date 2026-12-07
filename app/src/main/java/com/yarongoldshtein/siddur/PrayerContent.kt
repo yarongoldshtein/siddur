@@ -12,7 +12,14 @@ sealed interface Row {
 data class TocEntry(val title: String, val row: Int)
 
 /** The lines of a service for one day, and its table of contents. */
-class PrayerContent(text: ServiceText, rules: DayRules, autoInsertions: Boolean, showNotes: Boolean) {
+class PrayerContent(
+    text: ServiceText,
+    rules: DayRules,
+    autoInsertions: Boolean,
+    showNotes: Boolean,
+    /** Show the Divine Names censored, in the text, the titles and the table of contents. */
+    censorName: Boolean = false,
+) {
     val rows: List<Row>
     val toc: List<TocEntry>
 
@@ -25,16 +32,18 @@ class PrayerContent(text: ServiceText, rules: DayRules, autoInsertions: Boolean,
             val partStart = ordinal
             ordinal += part.items.size + 1
             if (!partOn && autoInsertions) continue
-            toc += TocEntry(part.title, rows.size)
+            val title = if (censorName) DivineName.censor(part.title) else part.title
+            toc += TocEntry(title, rows.size)
             // No label that only repeats the title, as in "הלל" or "מוסף לראש חודש".
             val partLabel = rules.label(part.cond)?.takeUnless { part.title.contains(it) }
-            rows += Row.PartTitle(partStart, part.title, partLabel, partOn)
+            rows += Row.PartTitle(partStart, title, partLabel, partOn)
             part.items.forEachIndexed { i, item ->
                 if (item.isNote && !showNotes) return@forEachIndexed
                 val on = partOn && rules.isOn(item.cond)
                 if (!on && (autoInsertions || item.onlyWhenSaid == 1)) return@forEachIndexed
                 val label = if (item.quiet == 1 || item.isHeading) null else rules.label(item.cond)
-                rows += Row.Text(partStart + 1 + i, item, label, on)
+                val shown = if (censorName) item.copy(text = DivineName.censor(item.text)) else item
+                rows += Row.Text(partStart + 1 + i, shown, label, on)
             }
         }
         this.rows = rows

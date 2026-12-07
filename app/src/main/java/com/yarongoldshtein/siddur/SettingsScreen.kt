@@ -48,6 +48,11 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
                 fontSize = (20 * s.textScale).sp,
                 fontFamily = if (s.font == TextFont.SERIF) FontFamily.Serif else FontFamily.SansSerif,
             )
+            SwitchRow(
+                "צנזור השם",
+                s.censorName,
+                subtitle = "שמות הקודש כמו בסידורים רבים: ה׳, אלוקים, קל, קה, אדו-ני, שד-י",
+            ) { v -> store.update { it.copy(censorName = v) } }
             SectionTitle("גופן")
             RadioRows(TextFont.entries, s.font, { it.label }) { v -> store.update { it.copy(font = v) } }
             SectionTitle("ערכת צבעים")
