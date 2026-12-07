@@ -1,0 +1,52 @@
+package com.yarongoldshtein.siddur
+
+import android.content.Context
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/** The prayer text, built by tools/build_siddur.py into assets/siddur.json. */
+@Serializable
+data class Siddur(val sources: List<Source>, val services: List<ServiceText>) {
+    fun service(service: Service): ServiceText = services.first { it.id == service.id }
+
+    companion object {
+        @Volatile private var cached: Siddur? = null
+
+        fun parse(json: String): Siddur = Json { ignoreUnknownKeys = true }.decodeFromString(serializer(), json)
+
+        fun get(context: Context): Siddur = cached ?: synchronized(this) {
+            cached ?: parse(context.assets.open("siddur.json").bufferedReader().use { it.readText() })
+                .also { cached = it }
+        }
+    }
+}
+
+@Serializable
+data class Source(val title: String, val license: String, val url: String, val parts: String)
+
+@Serializable
+data class ServiceText(val id: String, val title: String, val parts: List<Part>)
+
+@Serializable
+data class Part(val title: String, val items: List<Item>, @SerialName("c") val cond: String? = null)
+
+@Serializable
+data class Item(
+    @SerialName("k") val kind: String,
+    @SerialName("t") val text: String,
+    @SerialName("c") val cond: String? = null,
+    /** An alternative version of ordinary text: shown or hidden, but never labeled. */
+    @SerialName("q") val quiet: Int = 0,
+) {
+    val isPrayer get() = kind == "p"
+    val isHeading get() = kind == "h"
+    val isInstruction get() = kind == "i"
+    val isNote get() = kind == "n"
+}
+
+enum class Service(val id: String, val title: String) {
+    SHACHARIT("shacharit", "שחרית"),
+    MINCHA("mincha", "מנחה"),
+    ARVIT("arvit", "ערבית"),
+}
