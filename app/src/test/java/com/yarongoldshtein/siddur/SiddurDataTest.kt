@@ -48,7 +48,9 @@ class SiddurDataTest {
 
     @Test
     fun sourcesAreCredited() = Nusach.entries.forEach { n ->
-        assertEquals(setOf("CC-BY", "CC-BY-NC", "נחלת הכלל"), siddur(n).sources.map { it.license }.toSet())
+        val licenses = siddur(n).sources.map { it.license }
+        assertTrue("$n", licenses.isNotEmpty())
+        assertTrue("$n: $licenses", setOf("CC-BY", "CC-BY-NC", "CC0", "נחלת הכלל").containsAll(licenses))
     }
 
     @Test

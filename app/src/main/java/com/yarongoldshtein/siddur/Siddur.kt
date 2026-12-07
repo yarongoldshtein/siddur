@@ -49,6 +49,7 @@ data class Item(
 enum class Nusach(val asset: String, val label: String) {
     SEFARD("siddur_sefard.json", "ספרד"),
     ASHKENAZ("siddur_ashkenaz.json", "אשכנז"),
+    MIZRACH("siddur_mizrach.json", "עדות המזרח"),
 }
 
 enum class Service(val id: String, val title: String) {
