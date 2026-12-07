@@ -34,6 +34,8 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
 
     Scaffold(topBar = { BackTopBar("הגדרות", onBack) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
+            SectionTitle("נוסח")
+            RadioRows(Nusach.entries, s.nusach, { it.label }) { v -> store.update { it.copy(nusach = v) } }
             SectionTitle("טקסט")
             Text("גודל הטקסט", Modifier.padding(horizontal = 16.dp))
             Slider(
@@ -84,7 +86,7 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
             RadioRows(NightMethod.entries, s.night, { it.label }) { v -> store.update { it.copy(night = v) } }
 
             SectionTitle("מקורות")
-            Siddur.get(context).sources.forEach { source ->
+            Siddur.get(context, s.nusach).sources.forEach { source ->
                 Column(Modifier.fillMaxWidth().clickable { openLink(context, source.url) }.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text("${source.title} – ${source.parts}")
                     Text(if (source.license.startsWith("CC")) "רישיון ${source.license}, דרך Sefaria" else "${source.license}, דרך Sefaria", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -69,7 +69,8 @@ fun PrayerScreen(store: SettingsStore, service: Service, onBack: () -> Unit) {
     val rules = remember(date, service, settings.inIsrael, settings.gender, place) {
         DayRules(date, service, settings.inIsrael, place.isJerusalem, settings.gender)
     }
-    val text = remember { Siddur.get(context).service(service) }
+    val nusach = settings.nusach
+    val text = remember(nusach) { Siddur.get(context, nusach).service(service) }
     val content = remember(rules, settings.autoInsertions, settings.showNotes, settings.censorName) {
         PrayerContent(text, rules, settings.autoInsertions, settings.showNotes, settings.censorName)
     }
@@ -86,10 +87,10 @@ fun PrayerScreen(store: SettingsStore, service: Service, onBack: () -> Unit) {
 
     // Back to where the user stopped in the last 3 hours, then remember the position as they read.
     LaunchedEffect(content) {
-        store.position(service)?.let { (ordinal, offset) -> listState.scrollToItem(content.rowFor(ordinal), offset) }
+        store.position(nusach, service)?.let { (ordinal, offset) -> listState.scrollToItem(content.rowFor(ordinal), offset) }
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
             .debounce(500)
-            .collect { (index, offset) -> content.rows.getOrNull(index)?.let { store.savePosition(service, it.ordinal, offset) } }
+            .collect { (index, offset) -> content.rows.getOrNull(index)?.let { store.savePosition(nusach, service, it.ordinal, offset) } }
     }
 
     Scaffold(

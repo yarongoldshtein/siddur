@@ -10,6 +10,7 @@ enum class TextFont(val label: String) { SERIF("סידור (עם תגים)"), SA
 
 data class Settings(
     val welcomeSeen: Boolean = false,
+    val nusach: Nusach = Nusach.SEFARD,
     val textScale: Float = 1.15f,
     val font: TextFont = TextFont.SERIF,
     val theme: ThemeMode = ThemeMode.SYSTEM,
@@ -78,6 +79,7 @@ class SettingsStore private constructor(context: Context) {
             values.firstOrNull { it.name == prefs.getString(key, null) } ?: default
         return Settings(
             welcomeSeen = prefs.getBoolean("welcomeSeen", d.welcomeSeen),
+            nusach = enum("nusach", Nusach.entries.toTypedArray(), d.nusach),
             textScale = prefs.getFloat("textScale", d.textScale),
             font = enum("font", TextFont.entries.toTypedArray(), d.font),
             theme = enum("theme", ThemeMode.entries.toTypedArray(), d.theme),
@@ -102,6 +104,7 @@ class SettingsStore private constructor(context: Context) {
         _settings.value = s
         prefs.edit()
             .putBoolean("welcomeSeen", s.welcomeSeen)
+            .putString("nusach", s.nusach.name)
             .putFloat("textScale", s.textScale)
             .putString("font", s.font.name)
             .putString("theme", s.theme.name)
@@ -122,20 +125,26 @@ class SettingsStore private constructor(context: Context) {
             .apply()
     }
 
-    /** Where the user stopped in a service: the item index, kept for 3 hours. */
-    fun savePosition(service: Service, index: Int, offset: Int) {
+    /** Where the user stopped in a service of a nusach: the item index, kept for 3 hours. */
+    fun savePosition(nusach: Nusach, service: Service, index: Int, offset: Int) {
+        val key = positionKey(nusach, service)
         prefs.edit()
-            .putInt("pos_${service.id}", index)
-            .putInt("off_${service.id}", offset)
-            .putLong("at_${service.id}", System.currentTimeMillis())
+            .putInt("pos_$key", index)
+            .putInt("off_$key", offset)
+            .putLong("at_$key", System.currentTimeMillis())
             .apply()
     }
 
-    fun position(service: Service): Pair<Int, Int>? {
-        val at = prefs.getLong("at_${service.id}", 0)
+    fun position(nusach: Nusach, service: Service): Pair<Int, Int>? {
+        val key = positionKey(nusach, service)
+        val at = prefs.getLong("at_$key", 0)
         if (System.currentTimeMillis() - at > POSITION_KEEP_MS) return null
-        return prefs.getInt("pos_${service.id}", 0) to prefs.getInt("off_${service.id}", 0)
+        return prefs.getInt("pos_$key", 0) to prefs.getInt("off_$key", 0)
     }
+
+    /** Sefard keeps the keys of the versions before there was a choice of nusach. */
+    private fun positionKey(nusach: Nusach, service: Service) =
+        if (nusach == Nusach.SEFARD) service.id else "${nusach.name.lowercase()}_${service.id}"
 
     companion object {
         const val POSITION_KEEP_MS = 3 * 60 * 60 * 1000L

@@ -5,19 +5,18 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** The prayer text, built by tools/build_siddur.py into assets/siddur.json. */
+/** The prayer text of one nusach, built by a script in tools/ into assets/siddur_<nusach>.json. */
 @Serializable
 data class Siddur(val sources: List<Source>, val services: List<ServiceText>) {
     fun service(service: Service): ServiceText = services.first { it.id == service.id }
 
     companion object {
-        @Volatile private var cached: Siddur? = null
+        private val cached = mutableMapOf<Nusach, Siddur>()
 
         fun parse(json: String): Siddur = Json { ignoreUnknownKeys = true }.decodeFromString(serializer(), json)
 
-        fun get(context: Context): Siddur = cached ?: synchronized(this) {
-            cached ?: parse(context.assets.open("siddur.json").bufferedReader().use { it.readText() })
-                .also { cached = it }
+        fun get(context: Context, nusach: Nusach): Siddur = synchronized(this) {
+            cached.getOrPut(nusach) { parse(context.assets.open(nusach.asset).bufferedReader().use { it.readText() }) }
         }
     }
 }
@@ -45,6 +44,11 @@ data class Item(
     val isHeading get() = kind == "h"
     val isInstruction get() = kind == "i"
     val isNote get() = kind == "n"
+}
+
+enum class Nusach(val asset: String, val label: String) {
+    SEFARD("siddur_sefard.json", "ספרד"),
+    ASHKENAZ("siddur_ashkenaz.json", "אשכנז"),
 }
 
 enum class Service(val id: String, val title: String) {

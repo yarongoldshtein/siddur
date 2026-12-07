@@ -38,7 +38,7 @@ class DivineNameTest {
         assertEquals("<b>בָּרוּךְ</b> אַתָּה ה׳ <small>(בעשי\"ת)</small>", c("<b>בָּרוּךְ</b> אַתָּה יְהֹוָה <small>(בעשי\"ת)</small>"))
     }
 
-    private fun allText() = SIDDUR.services.flatMap { s -> s.parts.flatMap { p -> listOf(p.title) + p.items.map { it.text } } }
+    private fun allText(n: Nusach = Nusach.SEFARD) = siddur(n).services.flatMap { s -> s.parts.flatMap { p -> listOf(p.title) + p.items.map { it.text } } }
 
     private fun words(texts: List<String>) =
         texts.flatMap { Regex("[\\u05D0-\\u05EA\\u0591-\\u05BD\\u05BF\\u05C1\\u05C2\\u05C4\\u05C5\\u05C7]+").findAll(it).map { m -> m.value } }
@@ -69,6 +69,16 @@ class DivineNameTest {
         // And there were Names to censor.
         assertTrue(before.count { "יהוה" in bare(it) } > 1000)
         assertTrue(allText().sumOf { Regex("ה׳").findAll(c(it)).count() } > 1000)
+    }
+
+    @Test
+    fun noNameIsLeftInAnyNusach() = Nusach.entries.forEach { n ->
+        val bareText = allText(n).map(::c).joinToString(" ") { t -> t.replace(Regex("<[^>]+>"), " ").filter { it in 'א'..'ת' || it == ' ' } }
+        val yhwh = Regex("\\S*יהוה\\S*").findAll(bareText).map { it.value }.toSet()
+        assertTrue("$n left: $yhwh", yhwh.isEmpty())
+        val elohim = Regex("[והבלמשכד]*אלה(ים|י|ינו|יך|יכם|יכן|יהם|יו|יה|ך|נו)")
+        val leftElohim = words(allText(n).map(::c)).filter { elohim.matches(bare(it)) }.toSet()
+        assertTrue("$n left: $leftElohim", leftElohim.isEmpty())
     }
 
     @Test

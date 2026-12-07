@@ -131,7 +131,9 @@ fun WelcomeScreen(store: SettingsStore, onDone: () -> Unit) {
     ) {
         Text("ברוכים הבאים ל־Siddur Yomi", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         SiddurArt(Service.SHACHARIT, MaterialTheme.colorScheme.background, Modifier.fillMaxWidth().height(180.dp))
-        Text("שחרית, מנחה וערבית לימות החול, בנוסח ספרד.")
+        Text("שחרית, מנחה וערבית לימות החול. באיזה נוסח?")
+        val nusach = store.settings.collectAsState().value.nusach
+        Column { RadioRows(Nusach.entries, nusach, { it.label }) { v -> store.update { it.copy(nusach = v) } } }
         Text("הסידור מציג לבד את מה שאומרים היום: יעלה ויבוא, על הניסים, עננו, תחנון, הלל, ספירת העומר ועוד.")
         Text(
             "כדי לחשב את זמני היום לפי המקום שלך, האפליקציה מבקשת מיקום מקורב בלבד. " +
