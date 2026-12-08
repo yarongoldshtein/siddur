@@ -302,6 +302,17 @@ class DayRules(
         fun prayerDate(service: Service, today: LocalDate, time: LocalTime): LocalDate =
             if (service == Service.ARVIT && time >= LocalTime.NOON) today.plusDays(1) else today
 
+        /** The Hebrew day at [now]: from sunset on, the next one, as in a printed calendar. */
+        fun hebrewDay(now: java.time.ZonedDateTime, sunset: java.time.ZonedDateTime?): LocalDate =
+            if (sunset != null && !now.isBefore(sunset)) now.toLocalDate().plusDays(1) else now.toLocalDate()
+
+        /** "יום שלישי, כ״ח כסלו תשפ״ז", or after sunset "ליל רביעי, כ״ט כסלו תשפ״ז". */
+        fun hebrewDateAt(now: java.time.ZonedDateTime, sunset: java.time.ZonedDateTime?, inIsrael: Boolean): String {
+            val day = hebrewDay(now, sunset)
+            val text = DayRules(day, Service.SHACHARIT, inIsrael).hebrewDate()
+            return if (day == now.toLocalDate()) text else "ליל " + text.removePrefix("יום ")
+        }
+
         fun formatHebrewDate(calendar: JewishCalendar): String {
             val f = HebrewDateFormatter().apply {
                 setHebrewFormat(true)

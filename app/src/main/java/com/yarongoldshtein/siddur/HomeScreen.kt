@@ -64,9 +64,7 @@ fun HomeScreen(store: SettingsStore, onPray: (Service) -> Unit, onZmanim: () -> 
         DayZmanim(place, now.toLocalDate(), settings.dawn, settings.night)
     }
     val current = zmanim.serviceAt(now)
-    val today = remember(now.toLocalDate(), settings.inIsrael, place) {
-        DayRules(now.toLocalDate(), Service.SHACHARIT, settings.inIsrael, place.isJerusalem)
-    }
+    val hebrewDate = DayRules.hebrewDateAt(now, zmanim.sunset, settings.inIsrael)
 
     Scaffold(
         topBar = {
@@ -85,7 +83,7 @@ fun HomeScreen(store: SettingsStore, onPray: (Service) -> Unit, onZmanim: () -> 
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column {
-                Text(today.hebrewDate(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(hebrewDate, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 Text(
                     "${now.format(CIVIL_DATE)} · ${place.name}${if (place.approximate) " (מיקום מקורב)" else ""}",
                     style = MaterialTheme.typography.bodyMedium,

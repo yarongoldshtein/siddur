@@ -170,4 +170,20 @@ class DayRulesTest {
         assertEquals(null, rules.label("!AYT"))
         assertEquals("יום רביעי", rules.label("DOW4"))
     }
+
+    @Test
+    fun theHebrewDateChangesAtSunset() {
+        val zone = java.time.ZoneId.of("Asia/Jerusalem")
+        val sunset = java.time.ZonedDateTime.of(2026, 12, 8, 16, 34, 0, 0, zone)
+        val before = sunset.minusMinutes(1)
+        val after = sunset.plusMinutes(1)
+        assertEquals(LocalDate.of(2026, 12, 8), DayRules.hebrewDay(before, sunset))
+        assertEquals(LocalDate.of(2026, 12, 9), DayRules.hebrewDay(after, sunset))
+        assertEquals(LocalDate.of(2026, 12, 9), DayRules.hebrewDay(sunset, sunset))
+        assertEquals("no sunset (polar day)", LocalDate.of(2026, 12, 8), DayRules.hebrewDay(after, null))
+        assertTrue(DayRules.hebrewDateAt(before, sunset, true).startsWith("יום שלישי, כ"))
+        val evening = DayRules.hebrewDateAt(after, sunset, true)
+        assertTrue(evening, evening.startsWith("ליל רביעי, כ"))
+        assertEquals(DayRules(LocalDate.of(2026, 12, 9), Service.SHACHARIT).hebrewDate().removePrefix("יום "), evening.removePrefix("ליל "))
+    }
 }
