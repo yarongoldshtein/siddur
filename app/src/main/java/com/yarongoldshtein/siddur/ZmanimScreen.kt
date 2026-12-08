@@ -65,7 +65,7 @@ fun ZmanimScreen(store: SettingsStore, onBack: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = { dateText = date.minusDays(1).toString() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "יום קודם")
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "יום קודם")
                 }
                 Column(
                     Modifier
@@ -79,7 +79,7 @@ fun ZmanimScreen(store: SettingsStore, onBack: () -> Unit) {
                     Text(date.format(CIVIL_DATE) + if (isToday) " · היום" else "", style = MaterialTheme.typography.bodyMedium)
                 }
                 IconButton(onClick = { dateText = date.plusDays(1).toString() }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "יום הבא")
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "יום הבא")
                 }
             }
             Row(
