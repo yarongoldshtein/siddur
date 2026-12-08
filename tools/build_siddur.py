@@ -62,7 +62,8 @@ shacharit = [
     part("מה טובו ואדון עולם", items("Upon Arising, Upon Entering Synagogue")),
     part("ברכות השחר",
          items(S + "Morning Blessings"),
-         items(S + "Blessings on Torah", conds={10: "MALE", (11, 12): "FEMALE", (19, 20): "!TISHA_BAV"})),
+         items(S + "Blessings on Torah", skip={11, 12}, conds={(19, 20): "!TISHA_BAV"}, override={10: [(
+             "p", "<b>בָּרוּךְ</b> אַתָּה יְהֹוָה אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם שֶׁלֹּא עָשַֽׂנִי אִשָּׁה / שֶׁעָשַֽׂנִי כִּרְצוֹנוֹ:", None)]})),
     part("פרשת העקדה", items(S + "Morning Prayer", conds={(2, 3): "TACHANUN"})),
     part("קרבנות",
          items(S + "Korbanot", conds={(24, 25): "RC"}),

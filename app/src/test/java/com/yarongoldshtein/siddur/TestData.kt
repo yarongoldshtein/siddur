@@ -25,10 +25,9 @@ fun content(
     auto: Boolean = true,
     notes: Boolean = false,
     jerusalem: Boolean = false,
-    gender: Gender = Gender.MALE,
     nusach: Nusach = Nusach.SEFARD,
     inIsrael: Boolean = true,
-) = PrayerContent(siddur(nusach).service(service), DayRules(date, service, inIsrael = inIsrael, jerusalem = jerusalem, gender = gender), auto, notes)
+) = PrayerContent(siddur(nusach).service(service), DayRules(date, service, inIsrael = inIsrael, jerusalem = jerusalem), auto, notes)
 
 fun PrayerContent.texts(): List<String> = rows.filterIsInstance<Row.Text>().map { plainText(it.item.text) }
 fun PrayerContent.titles(): List<String> = rows.filterIsInstance<Row.PartTitle>().map { it.title }

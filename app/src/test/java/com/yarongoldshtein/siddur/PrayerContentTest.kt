@@ -114,10 +114,10 @@ class PrayerContentTest {
     }
 
     @Test
-    fun womenSayTheirOwnBlessing() {
-        val c = content(Service.SHACHARIT, plainDay, gender = Gender.FEMALE)
-        assertFalse(c.has("שלא עשני אשה"))
-        assertTrue(c.has("שעשני כרצונו"))
+    fun menAndWomenShareOneLine() = Nusach.entries.forEach { n ->
+        val c = content(Service.SHACHARIT, plainDay, nusach = n)
+        assertEquals("$n", 1, c.count("שלא עשני אשה / "))
+        assertEquals("$n", 1, c.count("שעשני כרצונו"))
     }
 
     @Test

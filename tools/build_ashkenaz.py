@@ -170,7 +170,8 @@ shacharit = [
     part("ציצית וברכות התורה", ash(P + "Tzitzit"), ash(P + "Torah Blessings"), ash(P + "Torah Study")),
     part("טלית ותפילין", ash(P + "Tallit"), ash(P + "Tefillin")),
     part("מה טובו, אדון עולם ויגדל", ash(P + "Ma Tovu"), ash(P + "Adon Olam"), ash(P + "Yigdal")),
-    part("ברכות השחר", ash(P + "Morning Blessings", conds={3: "MALE", 4: "FEMALE"})),
+    part("ברכות השחר", ash(P + "Morning Blessings", skip={4}, override={3: [(
+        "p", "<b>בָּרוּךְ</b> אַתָּה יְהֹוָה אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם שֶׁלֹּא עָשַֽׂנִי אִשָּׁה / שֶׁעָשַֽׂנִי כִּרְצוֹנוֹ:", None)]})),
     part("פרשת העקדה", ash(P + "Akedah"), ash(P + "Sovereignty of Heaven")),
     part("קרבנות",
          ash(K + "Kiyor"), ash(K + "Terumat HaDeshen"), ash(K + "Korban HaTamid"), ash(K + "Ketoret"),

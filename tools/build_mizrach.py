@@ -109,7 +109,9 @@ torah_back = em(S + "Uva LeSion", lo=8, hi=9)
 
 shacharit = [
     part("השכמת הבוקר", em(P + "Modeh Ani")),
-    part("ברכות השחר", em(P + "Morning Blessings", conds={(21, 22): "MALE", (23, 24): "FEMALE"})),
+    # Women say their blessing without the Name, as the source instructs.
+    part("ברכות השחר", em(P + "Morning Blessings", skip={21, 23, 24}, override={22: [(
+        "p", "<b>בָּרוּךְ</b> אַתָּה יְהוָֹה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, שֶׁלֹּא עָשַׂנִי אִשָּׁה / בָּרוּךְ שֶׁעָשַׂנִי כִּרְצוֹנוֹ:", None)]})),
     part("ברכות התורה", em(P + "Torah Blessings")),
     part("פתיחת אליהו", em(S + "Petichat Eliyahu")),
     part("ציצית ותפילין", em(S + "Order of Talit"), em(S + "Order of Tefillin")),

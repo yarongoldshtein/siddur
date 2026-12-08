@@ -7,8 +7,6 @@ import com.kosherjava.zmanim.hebrewcalendar.TefilaRules
 import java.time.LocalDate
 import java.time.LocalTime
 
-enum class Gender { MALE, FEMALE }
-
 /**
  * Which day-dependent parts of a service are said on a given day.
  *
@@ -21,7 +19,6 @@ class DayRules(
     val inIsrael: Boolean = true,
     /** Jerusalem keeps Purim on 15 Adar (Shushan Purim). */
     val jerusalem: Boolean = false,
-    val gender: Gender = Gender.MALE,
 ) {
     val calendar: JewishCalendar = jewishCalendar(date)
     private val rules = TefilaRules()
@@ -114,7 +111,6 @@ class DayRules(
             if (previousDay.dayOfWeek == 7) add("MOTZASH")
             if (previousDay.isAssurBemelacha) add("HAVDALAH")
         }
-        add(gender.name)
     }
 
     /**
@@ -263,8 +259,6 @@ class DayRules(
             "HAVDALAH" to "מוצאי שבת ויום טוב",
             "MIZMOR_LETODA" to "מזמור לתודה",
             "LAMNATZEACH" to "למנצח",
-            "MALE" to "גברים",
-            "FEMALE" to "נשים",
             "MOURNER" to "בבית האבל",
         )
 

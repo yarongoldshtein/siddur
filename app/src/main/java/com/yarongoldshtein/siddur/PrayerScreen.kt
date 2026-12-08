@@ -66,8 +66,8 @@ fun PrayerScreen(store: SettingsStore, service: Service, onBack: () -> Unit) {
     var chosenDate by rememberSaveable { mutableStateOf<String?>(null) }
     val date = chosenDate?.let(LocalDate::parse)
         ?: DayRules.prayerDate(service, LocalDate.now(place.zone), LocalTime.now(place.zone))
-    val rules = remember(date, service, settings.inIsrael, settings.gender, place) {
-        DayRules(date, service, settings.inIsrael, place.isJerusalem, settings.gender)
+    val rules = remember(date, service, settings.inIsrael, place) {
+        DayRules(date, service, settings.inIsrael, place.isJerusalem)
     }
     val nusach = settings.nusach
     val text = remember(nusach) { Siddur.get(context, nusach).service(service) }

@@ -32,8 +32,6 @@ class NusachTest {
         assertFalse("הלל" in c.titles())
         assertTrue(c.has("היום יום שלישי בשבת"))
         assertFalse(c.has("היום יום שני בשבת"))
-        assertEquals(1, c.count("שלא עשני אשה"))
-        assertFalse(c.has("שעשני כרצונו"))
     }
 
     @Test

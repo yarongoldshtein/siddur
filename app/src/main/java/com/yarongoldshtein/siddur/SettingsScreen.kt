@@ -45,15 +45,15 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
                 fontSize = (20 * s.textScale).sp,
                 fontFamily = if (s.font == TextFont.SERIF) FontFamily.Serif else FontFamily.SansSerif,
             )
+            SectionTitle("גופן")
+            RadioRows(TextFont.entries, s.font, { it.label }) { v -> store.update { it.copy(font = v) } }
+            SectionTitle("ערכת צבעים")
+            RadioRows(ThemeMode.entries, s.theme, { it.label }) { v -> store.update { it.copy(theme = v) } }
             SwitchRow(
                 "צנזור השם",
                 s.censorName,
                 subtitle = "שמות הקודש כמו בסידורים רבים: ה׳, אלוקים, קל, קה, אדו-ני, שד-י",
             ) { v -> store.update { it.copy(censorName = v) } }
-            SectionTitle("גופן")
-            RadioRows(TextFont.entries, s.font, { it.label }) { v -> store.update { it.copy(font = v) } }
-            SectionTitle("ערכת צבעים")
-            RadioRows(ThemeMode.entries, s.theme, { it.label }) { v -> store.update { it.copy(theme = v) } }
             SwitchRow("המסך נשאר דולק בזמן התפילה", s.keepScreenOn) { v -> store.update { it.copy(keepScreenOn = v) } }
 
             SectionTitle("תוספות לפי היום")
@@ -63,11 +63,13 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
                 subtitle = if (s.autoInsertions) "למשל יעלה ויבוא מופיע רק בראש חודש" else "כל התוספות מוצגות, ומה שלא אומרים היום מעומעם",
             ) { v -> store.update { it.copy(autoInsertions = v) } }
             SwitchRow("הלכות והערות", s.showNotes, subtitle = "הסברים והלכות מתוך הסידור, באותיות קטנות") { v -> store.update { it.copy(showNotes = v) } }
-            SwitchRow("בארץ ישראל", s.inIsrael, subtitle = "משפיע על ותן טל ומטר, על הלל ועל ימי חג") { v -> store.update { it.copy(inIsrael = v) } }
-            SectionTitle("ברכות השחר")
-            RadioRows(Gender.entries, s.gender, { if (it == Gender.MALE) "מתפלל (שלא עשני אשה)" else "מתפללת (שעשני כרצונו)" }) { v ->
-                store.update { it.copy(gender = v) }
-            }
+            Text(
+                "משפיע על ותן טל ומטר, על הלל ועל ימי חג",
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            RadioRows(listOf(true, false), s.inIsrael, { if (it) "ארץ ישראל" else "חוץ לארץ" }) { v -> store.update { it.copy(inIsrael = v) } }
 
             SectionTitle("זמני היום")
             Text(

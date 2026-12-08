@@ -20,7 +20,6 @@ data class Settings(
     val showNotes: Boolean = false,
     /** Show the Divine Names censored (ה׳, אלוקים…), as some siddurim print them. */
     val censorName: Boolean = false,
-    val gender: Gender = Gender.MALE,
     val inIsrael: Boolean = true,
     /** Use the phone's approximate location; otherwise the place named [placeName]. */
     val useLocation: Boolean = false,
@@ -87,7 +86,6 @@ class SettingsStore private constructor(context: Context) {
             autoInsertions = prefs.getBoolean("autoInsertions", d.autoInsertions),
             showNotes = prefs.getBoolean("showNotes", d.showNotes),
             censorName = prefs.getBoolean("censorName", d.censorName),
-            gender = enum("gender", Gender.entries.toTypedArray(), d.gender),
             inIsrael = prefs.getBoolean("inIsrael", d.inIsrael),
             useLocation = prefs.getBoolean("useLocation", d.useLocation),
             placeName = prefs.getString("placeName", null) ?: d.placeName,
@@ -112,7 +110,6 @@ class SettingsStore private constructor(context: Context) {
             .putBoolean("autoInsertions", s.autoInsertions)
             .putBoolean("showNotes", s.showNotes)
             .putBoolean("censorName", s.censorName)
-            .putString("gender", s.gender.name)
             .putBoolean("inIsrael", s.inIsrael)
             .putBoolean("useLocation", s.useLocation)
             .putString("placeName", s.placeName)

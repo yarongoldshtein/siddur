@@ -38,8 +38,6 @@ class MizrachTest {
         assertFalse("הלל" in c.titles())
         assertTrue(c.has("היום יום שלישי בשבת"))
         assertFalse(c.has("היום יום שני בשבת"))
-        assertEquals(1, c.count("שלא עשני אשה"))
-        assertFalse(c.has("שעשני כרצונו"))
         assertFalse("before Mussaf only", "חצי קדיש לפני מוסף" in c.titles())
     }
 
