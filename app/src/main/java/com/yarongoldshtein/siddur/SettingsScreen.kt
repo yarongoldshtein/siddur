@@ -63,9 +63,10 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
                 subtitle = if (s.autoInsertions) "למשל יעלה ויבוא מופיע רק בראש חודש" else "כל התוספות מוצגות, ומה שלא אומרים היום מעומעם",
             ) { v -> store.update { it.copy(autoInsertions = v) } }
             SwitchRow("הלכות והערות", s.showNotes, subtitle = "הסברים והלכות מתוך הסידור, באותיות קטנות") { v -> store.update { it.copy(showNotes = v) } }
+            Text("מיקום", Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp))
             Text(
                 "משפיע על ותן טל ומטר, על הלל ועל ימי חג",
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
