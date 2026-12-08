@@ -71,7 +71,7 @@ fun HomeScreen(store: SettingsStore, onPray: (Service) -> Unit, onZmanim: () -> 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Siddur Yomi", fontWeight = FontWeight.Bold) },
+                title = { Text("סידור יומי", fontWeight = FontWeight.Bold) },
                 actions = { IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, contentDescription = "הגדרות") } },
             )
         },

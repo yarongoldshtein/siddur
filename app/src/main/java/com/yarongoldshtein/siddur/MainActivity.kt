@@ -129,7 +129,7 @@ fun WelcomeScreen(store: SettingsStore, onDone: () -> Unit) {
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("ברוכים הבאים ל־Siddur Yomi", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("ברוכים הבאים לסידור יומי", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         SiddurArt(Service.SHACHARIT, MaterialTheme.colorScheme.background, Modifier.fillMaxWidth().height(180.dp))
         Text("שחרית, מנחה וערבית לימות החול. באיזה נוסח?")
         val nusach = store.settings.collectAsState().value.nusach
