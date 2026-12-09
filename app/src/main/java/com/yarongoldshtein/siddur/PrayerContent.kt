@@ -6,7 +6,7 @@ sealed interface Row {
     val ordinal: Int
 
     data class PartTitle(override val ordinal: Int, val title: String, val label: String?, val on: Boolean) : Row
-    data class Text(override val ordinal: Int, val item: Item, val label: String?, val on: Boolean) : Row
+    data class Text(override val ordinal: Int, val item: Item, val label: String?, val on: Boolean, val gap: Boolean = false) : Row
 }
 
 data class TocEntry(val title: String, val row: Int)
@@ -37,13 +37,16 @@ class PrayerContent(
             // No label that only repeats the title, as in "הלל" or "מוסף לראש חודש".
             val partLabel = rules.label(part.cond)?.takeUnless { part.title.contains(it) }
             rows += Row.PartTitle(partStart, title, partLabel, partOn)
+            var gap = false // the title already leaves room; a hidden item passes its space to the next one
             part.items.forEachIndexed { i, item ->
+                if (item.gap == 1 && rows.last() !is Row.PartTitle) gap = true
                 if (item.isNote && !showNotes) return@forEachIndexed
                 val on = partOn && rules.isOn(item.cond)
                 if (!on && (autoInsertions || item.onlyWhenSaid == 1)) return@forEachIndexed
                 val label = if (item.quiet == 1 || item.isHeading) null else rules.label(item.cond)
                 val shown = if (censorName) item.copy(text = DivineName.censor(item.text)) else item
-                rows += Row.Text(partStart + 1 + i, shown, label, on)
+                rows += Row.Text(partStart + 1 + i, shown, label, on, gap)
+                gap = false
             }
         }
         this.rows = rows

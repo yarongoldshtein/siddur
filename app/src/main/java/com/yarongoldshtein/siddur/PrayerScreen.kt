@@ -177,7 +177,7 @@ private fun TextRow(row: Row.Text, prayerStyle: TextStyle, scale: Float) {
     val item = row.item
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val alpha = if (row.on) 1f else 0.45f
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 16.dp, vertical = 4.dp)) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = 16.dp, end = 16.dp, top = if (row.gap) 20.dp else 4.dp, bottom = 4.dp)) {
         // A gold bar marks text that is only said on some days.
         if (row.label != null) {
             Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.secondary.copy(alpha = alpha)))

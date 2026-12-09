@@ -39,6 +39,8 @@ data class Item(
     @SerialName("q") val quiet: Int = 0,
     /** Shown only on its own day, even when every day-dependent passage is shown: a Torah reading, a Hoshana. */
     @SerialName("x") val onlyWhenSaid: Int = 0,
+    /** Extra space above: where the chazan's parts (ברכו, קדיש, חזרת הש"ץ) meet what everyone says. */
+    @SerialName("g") val gap: Int = 0,
 ) {
     val isPrayer get() = kind == "p"
     val isHeading get() = kind == "h"

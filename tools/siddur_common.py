@@ -335,12 +335,40 @@ tisha_bav_haftara = only_when_said(haftara(verses("Jeremiah 8:13-9:23"), "R_TB")
 fast_haftara = haftara(clean(te(TR + "Fast Day Mincha Haftara")[1]), None)
 
 
+# Instructions that open what the chazan and the congregation say together.
+COMMUNAL = re.compile(r"חזן|ש ץ|שליח|צבור|ציבור|קהל|עונין|עונים")
+# Passages said only with a minyan, each Kaddish and ברכו with its answer: their first paragraphs, then the rest.
+MINYAN_START = ("יתגדל ויתקדש", "ברכו את יהוה", "ואומר החזן ברכו", "ואומר החזן רבנן ברכו", "אומרים ברכו")
+MINYAN_REST = ("יהא שמה רבא", "בעלמא דיברא", "יתברך וישתבח", "לעלא", "תתקבל", "יהא שלמא רבא", "על ישראל ועל רבנן",
+               "עושה שלום", "עשה שלום", "ברוך יהוה המברך", "ואומר החזן ברוך", "ועונים הקהל ברוך", "והקהל עונים ברוך", "יפסע שלש פסיעות")
+
+
+def mark_gaps(items):
+    """Marks extra space before and after the chazan's parts: ברכו, each Kaddish, and every instruction for the chazan or
+    the congregation. Notes are skipped over, since they are often hidden."""
+    in_run = minyan = False
+    for it in items:
+        if it["k"] == "n":
+            continue
+        b = bare(it["t"])
+        said = it["k"] == "p" and (b.startswith(MINYAN_START) or minyan and b.startswith(MINYAN_REST))
+        # An instruction inside a Kaddish (בחנוכה עד כאן) doesn't end it.
+        member = said or (it["k"] == "i" and (minyan or bool(COMMUNAL.search(b))))
+        if member != in_run and (member or minyan):
+            it["g"] = 1
+        if not member:
+            minyan = False
+        minyan = minyan or said
+        in_run = member
+
+
 def write(siddur, name):
     """Writes app/src/main/assets/<name> and prints a summary."""
     out = os.path.join(ROOT, "app", "src", "main", "assets", name)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     for sv in siddur["services"]:
         for p in sv["parts"]:
+            mark_gaps(p["items"])
             for it in p["items"]:
                 it["t"] = gender_slash(it["t"])
     with open(out, "w", encoding="utf-8") as f:
