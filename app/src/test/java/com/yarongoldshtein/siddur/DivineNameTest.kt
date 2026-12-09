@@ -14,10 +14,10 @@ class DivineNameTest {
         assertEquals("ה׳", c("יְהֹוָה"))
         assertEquals("לַה׳", c("לַיהֹוָה"))
         assertEquals("אֶת־ה׳", c("אֶת־יְהֹוָה"))
-        assertEquals("אֱלֹקִים", c("אֱלֹהִים"))
-        assertEquals("אֱלֹקֵינוּ", c("אֱלֹהֵינוּ"))
-        assertEquals("וֵאלֹקֵי", c("וֵאלֹהֵי"))
-        assertEquals("אֱלוֹקַּ", c("אֱלוֹהַּ"))
+        assertEquals("אֱלֹ-הִים", c("אֱלֹהִים"))
+        assertEquals("אֱלֹ-הֵינוּ", c("אֱלֹהֵינוּ"))
+        assertEquals("וֵאלֹ-הֵי", c("וֵאלֹהֵי"))
+        assertEquals("אֱלוֹ-הַּ", c("אֱלוֹהַּ"))
         assertEquals("אֲדֹ-נָי", c("אֲדֹנָי"))
         assertEquals("לַאדֹ-נָי", c("לַאדֹנָי"))
         assertEquals("שַׁ-דַּי", c("שַׁדַּי"))
@@ -79,9 +79,10 @@ class DivineNameTest {
         fun text(censor: Boolean) = PrayerContent(SIDDUR.service(Service.SHACHARIT), rules, true, false, censor).rows
             .joinToString(" ") { r -> when (r) { is Row.Text -> r.item.text; is Row.PartTitle -> r.title } }
         val plain = text(false).filter { it in 'א'..'ת' || it == ' ' }
-        val censored = text(true).filter { it in 'א'..'ת' || it == ' ' }
+        val censored = text(true).filter { it in 'א'..'ת' || it == ' ' || it == '-' }
         assertTrue("יהוה" in plain)
         assertFalse("יהוה" in censored)
-        assertTrue("אלקינו" in censored)
+        assertTrue("אל-הינו" in censored)
+        assertFalse(" אלהינו" in censored)
     }
 }

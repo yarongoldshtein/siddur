@@ -1,7 +1,7 @@
 package com.yarongoldshtein.siddur
 
 /**
- * Writes the Divine Names as many siddurim print them: ה׳, אלוקים, אדו-ני, שד-י. אֵל and יָהּ stay as written.
+ * Writes the Divine Names as many siddurim print them: ה׳, אל-הים, אדו-ני, שד-י. אֵל and יָהּ stay as written.
  * The vowels tell a Name from an ordinary word (אֲדֹנָי from אֲדֹנִי, שַׁדַּי from שָׂדָי).
  */
 object DivineName {
@@ -50,8 +50,8 @@ object DivineName {
         fun prefix(m: MatchResult) = m.groupValues[1].length
 
         YHWH.matchEntire(bare)?.let { return join(ls.take(prefix(it))) + "ה׳" }
-        ELOHIM.matchEntire(bare)?.let { ls[prefix(it) + 2].c = 'ק'; return join(ls) }
-        ELOAH.matchEntire(bare)?.let { ls[prefix(it) + 3].c = 'ק'; return join(ls) }
+        ELOHIM.matchEntire(bare)?.let { val k = prefix(it) + 2; return join(ls.take(k)) + "-" + join(ls.drop(k)) }
+        ELOAH.matchEntire(bare)?.let { val k = prefix(it) + 3; return join(ls.take(k)) + "-" + join(ls.drop(k)) }
         ADNY.matchEntire(bare)?.let {
             val k = prefix(it)
             if (KAMATZ in ls[k + 2].marks) return join(ls.take(k + 2)) + "-" + join(ls.drop(k + 2))

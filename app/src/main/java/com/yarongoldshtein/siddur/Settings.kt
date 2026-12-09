@@ -18,7 +18,7 @@ data class Settings(
     /** Off: every day-dependent part is shown, labeled. */
     val autoInsertions: Boolean = true,
     val showNotes: Boolean = false,
-    /** Show the Divine Names censored (ה׳, אלוקים…), as some siddurim print them. */
+    /** Show the Divine Names censored (ה׳, אל-הים…), as some siddurim print them. */
     val censorName: Boolean = false,
     val inIsrael: Boolean = true,
     /** Use the phone's approximate location; otherwise the place named [placeName]. */
