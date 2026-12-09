@@ -350,4 +350,18 @@ siddur = {
     ],
 }
 
+# In the weekday Amidah the individual's אתה קדוש comes after the Kedusha of the repetition, as printed siddurim have it.
+for sid in ("shacharit", "mincha"):
+    part = next(p for sv in siddur["services"] if sv["id"] == sid for p in sv["parts"] if p["title"] == "עמידה")
+    its = part["items"]
+    a = next(i for i, it in enumerate(its) if bare(it["t"]).startswith("בחזרת הש ץ אומרים כאן קדושה"))
+    b = next(i for i in range(a + 1, len(its)) if its[i]["k"] == "i")  # the Kedusha's first קהל וחזן
+    block = its[a + 1:b]
+    del its[a + 1:b]
+    d = next(i for i in range(a, len(its)) if bare(its[i]["t"]).startswith("לדור ודור נגיד"))
+    its[d + 1:d + 1] = [item("i", "ביחיד", None)] + block
+# Arvit has no repetition, so no Kedusha.
+if edit_items(siddur, "arvit", "עמידה", "בחזרת הש ץ אומרים כאן קדושה") != 1:
+    sys.exit("no Kedusha instruction in Arvit")
+
 write(siddur, "siddur_ashkenaz.json")

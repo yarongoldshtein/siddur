@@ -218,6 +218,8 @@ DROP = [
     ("shacharit", "הלל", "ואברהם זקן בא בימים"),
     ("shacharit", "הלל", "זבדיה ישמרנו ויחינו"),
     ("shacharit", "מוסף לחול המועד", "והחזן מסיים ברוך אתה יהוה שאותך"),
+    ("shacharit", "עמידה", "תפלה שיתפלל על מזונו"),
+    ("shacharit", "עמידה", "אתה הוא יהוה האלהים הזן ומפרנס"),
 ]
 # Paragraphs it prints in small letters: instructions to some, personal requests, the chazzan's parts.
 SMALL = [

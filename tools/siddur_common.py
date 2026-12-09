@@ -371,12 +371,32 @@ NUN_PLURALS = """אומרין ואומרין דפין המזיקין הסדור�
 NUN_PLURAL = re.compile(r"(?<![\u05D0-\u05EA\u0591-\u05C7])(" + "|".join(w[:-2] for w in NUN_PLURALS) + r")ין(?![\u05D0-\u05EA\u0591-\u05C7])")
 
 
+def mark_kedusha_end(items):
+    """Puts "עד כאן הקדושה" after the Kedusha of the chazan's repetition, before אתה קדוש of one praying alone,
+    with space after it. Where the chazan says לדור ודור instead, אתה קדוש is marked as said alone."""
+    starts = [i for i, it in enumerate(items) if it["k"] == "p" and bare(it["t"]).startswith(("נקדישך", "נקדש את שמך", "נקדש אתשמך", "כתר יתנו"))]
+    if not starts:
+        return
+    end = next((i for i in range(starts[0], len(items)) if bare(items[i]["t"]).startswith("אתה קדוש ושמך קדוש")), None)
+    if end is None:
+        sys.exit("no אתה קדוש after the Kedusha")
+    at = end
+    while items[at - 1]["k"] == "h" or items[at - 1]["k"] == "i" and bare(items[at - 1]["t"]) == "ביחיד":
+        at -= 1
+    l_dor = any(bare(it["t"]).startswith(("חזן לדור ודור", "לש ץ לדור ודור", "לדור ודור נגיד")) for it in items[starts[0]:at])
+    if l_dor and at == end:
+        items.insert(end, item("i", "ביחיד:", None))
+    items[at]["g"] = 1
+    items.insert(at, item("i", "עד כאן הקדושה.", None))
+
+
 def write(siddur, name):
     """Writes app/src/main/assets/<name> and prints a summary."""
     out = os.path.join(ROOT, "app", "src", "main", "assets", name)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     for sv in siddur["services"]:
         for p in sv["parts"]:
+            mark_kedusha_end(p["items"])
             mark_gaps(p["items"])
             for it in p["items"]:
                 if it["k"] in "in":
