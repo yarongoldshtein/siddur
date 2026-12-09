@@ -35,6 +35,8 @@ val CITIES = listOf(
 
 /** How dawn and nightfall are calculated. */
 enum class DawnMethod(val label: String) { DEGREES_16_1("16.1°"), MINUTES_72("72 דקות לפני הנץ") }
+/** Whose end times for Shema and the morning prayer the home screen shows. */
+enum class ShmaOpinion(val label: String, val short: String) { GRA("הגר\"א", "גר\"א"), MGA("מגן אברהם", "מג\"א") }
 enum class NightMethod(val label: String) { DEGREES_8_5("8.5° (צאת הכוכבים)"), MINUTES_72("72 דקות אחרי השקיעה (ר\"ת)") }
 
 data class Zman(val name: String, val time: ZonedDateTime?, val note: String? = null)

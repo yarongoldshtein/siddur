@@ -101,7 +101,7 @@ fun HomeScreen(store: SettingsStore, onPray: (Service) -> Unit, onZmanim: () -> 
                 val rules = remember(service, now.toLocalDate(), now.hour >= 12, settings.inIsrael, place) {
                     DayRules(DayRules.prayerDate(service, now.toLocalDate(), now.toLocalTime()), service, settings.inIsrael, place.isJerusalem)
                 }
-                ServiceCard(service, rules, zmanim, isNow = service == current, onClick = { onPray(service) })
+                ServiceCard(service, rules, zmanim, settings.shmaOpinion, isNow = service == current, onClick = { onPray(service) })
             }
             OutlinedButton(onClick = onZmanim, modifier = Modifier.fillMaxWidth()) { Text("זמני היום") }
             Spacer(Modifier.height(8.dp))
@@ -110,7 +110,7 @@ fun HomeScreen(store: SettingsStore, onPray: (Service) -> Unit, onZmanim: () -> 
 }
 
 @Composable
-private fun ServiceCard(service: Service, rules: DayRules, zmanim: DayZmanim, isNow: Boolean, onClick: () -> Unit) {
+private fun ServiceCard(service: Service, rules: DayRules, zmanim: DayZmanim, opinion: ShmaOpinion, isNow: Boolean, onClick: () -> Unit) {
     val colors = if (isNow) {
         CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
     } else {
@@ -129,7 +129,11 @@ private fun ServiceCard(service: Service, rules: DayRules, zmanim: DayZmanim, is
                 if (isNow) Text("עכשיו", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 6.dp))
             }
             val times = when (service) {
-                Service.SHACHARIT -> "סוף זמן ק\"ש ${zmanim.shmaGra.fmt()} · סוף זמן תפילה ${zmanim.tefilaGra.fmt()}"
+                Service.SHACHARIT -> {
+                    val (shma, tefila) = if (opinion == ShmaOpinion.GRA) zmanim.shmaGra to zmanim.tefilaGra
+                        else zmanim.shmaMga to zmanim.tefilaMga
+                    "סוף זמן ק\"ש ${shma.fmt()} · סוף זמן תפילה ${tefila.fmt()} (${opinion.short})"
+                }
                 Service.MINCHA -> "מנחה גדולה ${zmanim.minchaGedola.fmt()} · שקיעה ${zmanim.sunset.fmt()}"
                 Service.ARVIT -> "צאת הכוכבים ${zmanim.tzeis.fmt()}"
             }

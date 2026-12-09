@@ -78,6 +78,8 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
                 Modifier.fillMaxWidth().clickable { choosePlace = true }.padding(horizontal = 16.dp, vertical = 12.dp),
                 color = MaterialTheme.colorScheme.primary,
             )
+            Text("סוף זמן ק\"ש ותפילה במסך הראשי", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+            RadioRows(ShmaOpinion.entries, s.shmaOpinion, { it.label }) { v -> store.update { it.copy(shmaOpinion = v) } }
             Text("עלות השחר וזמני המג\"א", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             RadioRows(DawnMethod.entries, s.dawn, { it.label }) { v -> store.update { it.copy(dawn = v) } }
             Text("צאת הכוכבים", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))

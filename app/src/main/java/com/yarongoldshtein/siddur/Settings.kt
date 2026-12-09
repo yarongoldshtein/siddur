@@ -30,6 +30,7 @@ data class Settings(
     val lastLongitude: Double? = null,
     val dawn: DawnMethod = DawnMethod.DEGREES_16_1,
     val night: NightMethod = NightMethod.DEGREES_8_5,
+    val shmaOpinion: ShmaOpinion = ShmaOpinion.GRA,
 ) {
     /** The built-in places, then the added ones. */
     val places: List<Place> get() = CITIES + customPlaces.map { it.toPlace() }
@@ -94,6 +95,7 @@ class SettingsStore private constructor(context: Context) {
             lastLongitude = prefs.getString("lastLongitude", null)?.toDoubleOrNull(),
             dawn = enum("dawn", DawnMethod.entries.toTypedArray(), d.dawn),
             night = enum("night", NightMethod.entries.toTypedArray(), d.night),
+            shmaOpinion = enum("shmaOpinion", ShmaOpinion.entries.toTypedArray(), d.shmaOpinion),
         )
     }
 
@@ -118,6 +120,7 @@ class SettingsStore private constructor(context: Context) {
             .putString("lastLatitude", s.lastLatitude?.toString())
             .putString("lastLongitude", s.lastLongitude?.toString())
             .putString("dawn", s.dawn.name)
+            .putString("shmaOpinion", s.shmaOpinion.name)
             .putString("night", s.night.name)
             .apply()
     }
