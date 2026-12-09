@@ -362,6 +362,15 @@ def mark_gaps(items):
         in_run = member
 
 
+# Plurals in the instructions and notes written with a final nun, as in the language of the Sages; given the final
+# mem of today's Hebrew. Not Aramaic (מפקין, דרחמין), תפילין, תשלומין, or words whose nun belongs to the root.
+NUN_PLURALS = """אומרין ואומרין דפין המזיקין הסדורין והולכין וחולצין חולצין וכופלין וכשמוציאין ומגביהין ומכניסין ומעוררין
+ומפטירין ומתפללין מתפללין ונפטרין ועונין וקוראין וקורין קורין יכולין כשפותחין כשקורין מבינין מדלגין מוסיפין
+מוציאין מחזירין ומחזירין מכירין מסירין מקפידין מתחילין נוהגין שנוהגין נופלין צריכין רגילין שוחין שמוציאין
+שמכניסין שמלין שמניחין שקרבין מברכין שמסיימין תמידין""".split()
+NUN_PLURAL = re.compile(r"(?<![\u05D0-\u05EA\u0591-\u05C7])(" + "|".join(w[:-2] for w in NUN_PLURALS) + r")ין(?![\u05D0-\u05EA\u0591-\u05C7])")
+
+
 def write(siddur, name):
     """Writes app/src/main/assets/<name> and prints a summary."""
     out = os.path.join(ROOT, "app", "src", "main", "assets", name)
@@ -370,6 +379,8 @@ def write(siddur, name):
         for p in sv["parts"]:
             mark_gaps(p["items"])
             for it in p["items"]:
+                if it["k"] in "in":
+                    it["t"] = NUN_PLURAL.sub(r"\1ים", it["t"])
                 it["t"] = gender_slash(it["t"])
     with open(out, "w", encoding="utf-8") as f:
         json.dump(siddur, f, ensure_ascii=False, separators=(",", ":"))

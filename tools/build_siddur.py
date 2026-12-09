@@ -300,6 +300,10 @@ if edit_items(siddur, "shacharit", "ברכות השחר", "ברוך אתה יה�
               lambda it: it.update(t=re.sub(r"ה[\u0591-\u05C7]*נ[\u0591-\u05C7]*ו[\u0591-\u05C7]*ת[\u0591-\u05C7]*ן(?= ל)",
                                                    "אֲשֶׁר נָתַן", it["t"], count=1))) != 1:
     sys.exit("no הנותן לשכוי")
+# Not in this nusach's printed siddur: (והתקין מאורות משמח עולמו אשר ברא.) in לאל ברוך נעימות.
+if edit_items(siddur, "shacharit", "קריאת שמע וברכותיה", "לאל ברוך נעימות",
+              lambda it: it.update(t=re.sub(r" \(ו[\u0591-\u05C7]*ה[\u0591-\u05C7]*ת[\u0591-\u05C7]*ק[^()]*\)", "", it["t"]))) != 1:
+    sys.exit("no לאל ברוך נעימות")
 # The thirteen principles' names between the verses of יגדל.
 for name in ["מציאות השם", "אחדות השם", "שאינו גוף", "קדמות השם", "שרק אותו ראוי לעבוד", "נבואה", "נבואת משה אמיתית",
              "תורה מן השמים", "נצחיות התורה", "השגחה", "שכר ועונש", "ביאת המשיח", "תחיית המתים"]:
