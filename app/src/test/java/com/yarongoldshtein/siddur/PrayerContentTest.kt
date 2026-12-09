@@ -118,6 +118,27 @@ class PrayerContentTest {
         val c = content(Service.SHACHARIT, plainDay, nusach = n)
         assertEquals("$n", 1, c.count("שלא עשני אשה / "))
         assertEquals("$n", 1, c.count("שעשני כרצונו"))
+        assertEquals("$n", 2, c.count("מודה / מודה אני"))
+        assertEquals("$n", 1, c.count("שלא עשני גוי / גויה"))
+        assertEquals("$n", 1, c.count("שלא עשני עבד / שפחה"))
+    }
+
+    @Test
+    fun sefardFollowsThePrintedOrder() {
+        val shacharit = siddur(Nusach.SEFARD).service(Service.SHACHARIT).parts.map { it.title }
+        assertTrue(shacharit.indexOf("לדוד ה' אורי") > shacharit.indexOf("קוה ועלינו"))
+        val arvit = siddur(Nusach.SEFARD).service(Service.ARVIT).parts.map { it.title }
+        assertEquals("ספירת העומר", arvit.last())
+        assertEquals(0, content(Service.SHACHARIT, plainDay).count("הריני מקבל"))
+    }
+
+    @Test
+    fun wakingStartsWithModehAniAndWashing()= Nusach.entries.forEach { n ->
+        val c = content(Service.SHACHARIT, plainDay, nusach = n)
+        assertEquals("$n", 0, c.count("ראשית חכמה"))
+        assertEquals("$n", 1, c.count("על נטילת ידים"))
+        val t = c.texts().map(::bare)
+        assertTrue("$n", t.indexOfFirst { "מודה / מודה אני" in it } < t.indexOfFirst { "על נטילת ידים" in it })
     }
 
     @Test

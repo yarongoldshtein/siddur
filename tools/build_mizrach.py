@@ -108,7 +108,7 @@ torah_half_kaddish = em(TR, lo=19, hi=20)
 torah_back = em(S + "Uva LeSion", lo=8, hi=9)
 
 shacharit = [
-    part("השכמת הבוקר", em(P + "Modeh Ani")),
+    part("השכמת הבוקר", em(P + "Modeh Ani", transform=lambda h: modah(text(h)))),
     # Women say their blessing without the Name, as the source instructs.
     part("ברכות השחר", em(P + "Morning Blessings", skip={21, 23, 24}, override={22: [(
         "p", "<b>בָּרוּךְ</b> אַתָּה יְהוָֹה, אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם, שֶׁלֹּא עָשַׂנִי אִשָּׁה / בָּרוּךְ שֶׁעָשַׂנִי כִּרְצוֹנוֹ:", None)]})),

@@ -57,12 +57,17 @@ for it in moed_mussaf:
 S = "Weekday Shacharit, "
 
 shacharit = [
-    part("השכמת הבוקר", items("Upon Arising, Modeh Ani")),
-    part("טלית ותפילין", items("Upon Arising, Tallit"), items("Upon Arising, Tefilin")),
+    # The order of a waking person: Modeh Ani, washing and the blessings after it, the Torah blessings,
+    # then tzitzit, tallit and tefillin, before going to the synagogue.
+    part("השכמת הבוקר",
+         items("Upon Arising, Modeh Ani", hi=2, transform=modah),
+         items(S + "Morning Blessings"),
+         items(S + "Blessings on Torah", hi=6)),
+    part("ציצית, טלית ותפילין",
+         items("Upon Arising, Modeh Ani", lo=4), items("Upon Arising, Tallit"), items("Upon Arising, Tefilin")),
     part("מה טובו ואדון עולם", items("Upon Arising, Upon Entering Synagogue")),
     part("ברכות השחר",
-         items(S + "Morning Blessings"),
-         items(S + "Blessings on Torah", skip={11, 12}, conds={(19, 20): "!TISHA_BAV"}, override={10: [(
+         items(S + "Blessings on Torah", lo=7, skip={11, 12}, conds={(19, 20): "!TISHA_BAV"}, override={10: [(
              "p", "<b>בָּרוּךְ</b> אַתָּה יְהֹוָה אֱלֹהֵֽינוּ מֶֽלֶךְ הָעוֹלָם שֶׁלֹּא עָשַֽׂנִי אִשָּׁה / שֶׁעָשַֽׂנִי כִּרְצוֹנוֹ:", None)]})),
     part("פרשת העקדה", items(S + "Morning Prayer", conds={(2, 3): "TACHANUN"})),
     part("קרבנות",
@@ -121,8 +126,9 @@ shacharit = [
              (1, 4): "DOW1", (5, 8): "DOW2", (9, 12): "DOW3", (13, 16): "DOW4", (17, 20): "DOW5", (21, 23): "DOW6",
          }),
          chunk_cond("RC", items(S + "Barchi Nafshi"))),
-    part("לדוד ה' אורי וקדיש", items(S + "L'David Hashem", conds={(0, 2): "ELUL", (3, 7): "MOURNER"})),
+    part("מזמור לבית האבל וקדיש", items(S + "L'David Hashem", lo=3, conds={(3, 7): "MOURNER"})),
     part("קוה ועלינו", items(S + "Kaveh"), items(S + "Aleinu")),
+    part("לדוד ה' אורי", items(S + "L'David Hashem", hi=2), cond="ELUL"),
 ]
 
 # ---------------------------------------------------------------- Mincha
@@ -175,10 +181,10 @@ arvit = [
     })),
     part("קדיש ושיר למעלות", items(A + "Amidah", lo=97, hi=110), cond="!MOTZASH"),
     part("ויהי נועם", items(A + "Motzaei Shabbat", hi=16), cond="MOTZASH"),
-    part("ספירת העומר", items(A + "Sefirat HaOmer", conds=omer_days), cond="OMER"),
     part("עלינו",
          chunk_cond("!MOTZASH", items(A + "Amidah", lo=111), quiet=True),
          chunk_cond("MOTZASH", items(A + "Motzaei Shabbat", lo=17), quiet=True)),
+    part("ספירת העומר", items(A + "Sefirat HaOmer", conds=omer_days), cond="OMER"),
 ]
 
 siddur = {
@@ -197,5 +203,117 @@ siddur = {
         {"id": "arvit", "title": "ערבית", "parts": arvit},
     ],
 }
+
+# ---------------------------------------------------------------- Following the printed order
+# Paragraphs this nusach's printed siddur doesn't have, by service, part and opening words.
+DROP = [
+    ("shacharit", "מה טובו ואדון עולם", "נכון לומר בבוקר קודם התפילה"),
+    ("shacharit", "מה טובו ואדון עולם", "הריני מקבל עלי מצות עשה"),
+    ("shacharit", "קרבנות", "יהי רצון מלפניך יהוה אלהינו ואלהי אבותינו אם נתחיבתי חטאת"),
+    ("shacharit", "קרבנות", "יהי רצון מלפניך יהוה אלהינו ואלהי אבותינו אם נתחיבתי אשם"),
+    ("shacharit", "קרבנות", "יהי רצון כאלו הקרבתי עולה"),
+    ("shacharit", "קרבנות", "יהי רצון כאלו הקרבתי תודה"),
+    ("shacharit", "קרבנות", "יהי רצון כאלו הקרבתי שלמים"),
+    ("shacharit", "הלל", "יש נוהגין לומר בר ח אחר הלל"),
+    ("shacharit", "הלל", "ואברהם זקן בא בימים"),
+    ("shacharit", "הלל", "זבדיה ישמרנו ויחינו"),
+    ("shacharit", "מוסף לחול המועד", "והחזן מסיים ברוך אתה יהוה שאותך"),
+]
+# Paragraphs it prints in small letters: instructions to some, personal requests, the chazzan's parts.
+SMALL = [
+    ('shacharit', 'ציצית, טלית ותפילין', 'יהי רצון מלפניך יהוה אלהי'),
+    ('shacharit', 'ציצית, טלית ותפילין', 'לשם יחוד קודשא בריך הוא'),
+    ('shacharit', 'ציצית, טלית ותפילין', 'ומחכמתך אל עליון תאציל עלי'),
+    ('shacharit', 'פרשת העקדה', 'אלהינו ואלהי אבותינו זכרנו בזכרון'),
+    ('shacharit', 'פרשת העקדה', 'רבונו של עולם כמו שכבש'),
+    ('shacharit', 'קרבנות', 'יהי רצון מלפניך יהוה אלהינו ואלהי אבותינו שתרחם'),
+    ('shacharit', 'קרבנות', 'יהי רצון מלפניך יהוה אלהינו ואלהי אבותינו שתהא'),
+    ('shacharit', 'קרבנות', 'אביי הוה מסדר סדר המערכה'),
+    ('shacharit', 'קרבנות', 'רבון העולמים אתה צויתנו להקריב'),
+    ('shacharit', 'עמידה', 'יהי רצון מלפניך יהוה אלהינו'),
+    ('shacharit', 'עמידה', 'ועל הנסים ועל הפרקן ועל'),
+    ('shacharit', 'עמידה', 'בימי מתתיהו בן יוחנן כהן'),
+    ('shacharit', 'עמידה', 'בימי מרדכי ואסתר בשושן הבירה'),
+    ('shacharit', 'עמידה', 'אלהינו ואלהי אבותינו ברכנו בברכה'),
+    ('shacharit', 'עמידה', 'ישא יהוה פניו אליך וישם'),
+    ('shacharit', 'עמידה', 'אדיר במרום שוכן בגבורה אתה'),
+    ('shacharit', 'הושענות', 'לך יהוה הגדלה והגבורה והתפארת'),
+    ('shacharit', 'והוא רחום ושומר ישראל', 'יהוה אלהי ישראל שוב מחרון'),
+    ('shacharit', 'מוסף לראש חודש', 'כי שם יהוה אקרא הבו'),
+    ('shacharit', 'מוסף לראש חודש', 'בימי מתתיהו בן יוחנן כהן'),
+    ('shacharit', 'מוסף לראש חודש', 'אלהינו ואלהי אבותינו ברכנו בברכה'),
+    ('shacharit', 'מוסף לראש חודש', 'אדיר במרום שוכן בגבורה אתה'),
+    ('shacharit', 'מוסף לראש חודש', 'יהי רצון מלפניך יהוה אלהי'),
+    ('shacharit', 'מוסף לראש חודש', 'יהי רצון מלפניך יהוה אלהינו'),
+    ('shacharit', 'מוסף לראש חודש', 'וערבה ליהוה מנחת יהודה וירושלים'),
+    ('shacharit', 'מוסף לחול המועד', 'כי שם יהוה אקרא הבו'),
+    ('shacharit', 'מוסף לחול המועד', 'אלהינו ואלהי אבותינו ברכנו בברכה'),
+    ('shacharit', 'מוסף לחול המועד', 'אדיר במרום שוכן בגבורה אתה'),
+    ('shacharit', 'מוסף לחול המועד', 'יהי רצון מלפניך יהוה אלהי'),
+    ('shacharit', 'מוסף לחול המועד', 'יהי רצון מלפניך יהוה אלהינו'),
+    ('shacharit', 'מוסף לחול המועד', 'וערבה ליהוה מנחת יהודה וירושלים'),
+    ('shacharit', 'שיר של יום', 'היום יום ראשון בשבת שבו'),
+    ('shacharit', 'שיר של יום', 'היום יום שני בשבת שבו'),
+    ('shacharit', 'שיר של יום', 'היום יום שלישי בשבת שבו'),
+    ('shacharit', 'שיר של יום', 'היום יום רביעי בשבת שבו'),
+    ('shacharit', 'שיר של יום', 'היום יום חמישי בשבת שבו'),
+    ('shacharit', 'שיר של יום', 'היום יום ששי בשבת שבו'),
+    ('shacharit', 'מזמור לבית האבל וקדיש', 'למנצח לבני קרח מזמור שמעו'),
+    ('shacharit', 'מזמור לבית האבל וקדיש', 'מכתם לדוד שמרני אל כיחסיתי'),
+    ('shacharit', 'קוה ועלינו', 'אל תירא מפחד פתאם ומשאת'),
+    ('mincha', 'קרבנות', 'יהי רצון מלפניך יהוה אלהינו'),
+    ('mincha', 'קרבנות', 'אתה סתר לי מצר תצרני'),
+    ('mincha', 'עמידה', 'עננו יהוה עננו ביום צום'),
+    ('mincha', 'עמידה', 'ועל הנסים ועל הפרקן ועל'),
+    ('mincha', 'עמידה', 'בימי מתתיהו בן יוחנן כהן'),
+    ('mincha', 'עמידה', 'בימי מרדכי ואסתר בשושן הבירה'),
+    ('mincha', 'עמידה', 'אלהינו ואלהי אבותינו ברכנו בברכה'),
+    ('mincha', 'עמידה', 'אדיר במרום שוכן בגבורה אתה'),
+    ('mincha', 'עמידה', 'יהי רצון מלפניך יהוה אלהינו'),
+    ('mincha', 'קדיש ועלינו', 'אל תירא מפחד פתאם ומשאת'),
+    ('arvit', 'עמידה', 'ועל הנסים ועל הפרקן ועל'),
+    ('arvit', 'עמידה', 'בימי מתתיהו בן יוחנן כהן'),
+    ('arvit', 'עמידה', 'בימי מרדכי ואסתר בשושן הבירה'),
+    ('arvit', 'עמידה', 'יהי רצון מלפניך יהוה אלהינו'),
+    ('arvit', 'קדיש ושיר למעלות', 'שיר למעלות אשא עיני אל'),
+    ('arvit', 'ספירת העומר', 'לשם יחוד קדשא בריך הוא'),
+    ('arvit', 'ספירת העומר', 'הנני מוכן ומזמן לקים מצות'),
+    ('arvit', 'ספירת העומר', 'רבונו של עולם אתה צויתנו'),
+    ('arvit', 'עלינו', 'אל תירא מפחד פתאם ומשאת'),
+]
+
+# Short titles over the blessings of the morning, and the explanation between the two tefillin always shown.
+TITLES = [
+    ("השכמת הבוקר", "ברוך אתה יהוה אלהינו מלך העולם אשר קדשנו במצותיו וצונו על נטילת ידים", "ברכת נטילת ידיים"),
+    ("השכמת הבוקר", "ברוך אתה יהוה אלהינו מלך העולם אשר יצר", "ברכת אשר יצר"),
+    ("השכמת הבוקר", "אלהי נשמה", "ברכת אלהי נשמה"),
+    ("השכמת הבוקר", "ברוך אתה יהוה אלהינו מלך העולם אשר קדשנו במצותיו וצונו לעסק בדברי תורה", "ברכות התורה"),
+    ("השכמת הבוקר", "וידבר יהוה אל משה לאמר דבר אל אהרן", "פרשת ברכת כהנים"),
+    ("ציצית, טלית ותפילין", "ברוך אתה יהוה אלהינו מלך העולם אשר קדשנו במצותיו וצונו להתעטף בציצית", "ברכת טלית"),
+    ("ציצית, טלית ותפילין", "לשם יחוד קודשא בריך הוא", "הנחת תפילין", 2),  # the one before the tefillin
+]
+for title, words, heading, *nth in TITLES:
+    insert_before(siddur, "shacharit", title, words, item("h", heading, None), *nth)
+edit_items(siddur, "shacharit", "ציצית, טלית ותפילין", "ויכרוך שבע כריכות", lambda it: it.update(k="i"))
+# Nusach Sefard says אשר נתן לשכוי בינה.
+if edit_items(siddur, "shacharit", "ברכות השחר", "ברוך אתה יהוה אלהינו מלך העולם הנותן לשכוי",
+              lambda it: it.update(t=re.sub(r"ה[\u0591-\u05C7]*נ[\u0591-\u05C7]*ו[\u0591-\u05C7]*ת[\u0591-\u05C7]*ן(?= ל)",
+                                                   "אֲשֶׁר נָתַן", it["t"], count=1))) != 1:
+    sys.exit("no הנותן לשכוי")
+# The thirteen principles' names between the verses of יגדל.
+for name in ["מציאות השם", "אחדות השם", "שאינו גוף", "קדמות השם", "שרק אותו ראוי לעבוד", "נבואה", "נבואת משה אמיתית",
+             "תורה מן השמים", "נצחיות התורה", "השגחה", "שכר ועונש", "ביאת המשיח", "תחיית המתים"]:
+    sv = siddur["services"][0]
+    part = next(p for p in sv["parts"] if p["title"] == "מה טובו ואדון עולם")
+    before = len(part["items"])
+    part["items"] = [it for it in part["items"] if not (it["k"] == "i" and bare(it["t"]) == name)]
+    if len(part["items"]) != before - 1:
+        sys.exit(f"no heading {name}")
+
+for table, change in ((DROP, None), (SMALL, lambda it: it.update(t=f"<small>{it['t']}</small>"))):
+    for sid, title, words in table:
+        found = edit_items(siddur, sid, title, words, change)
+        if not found:
+            sys.exit(f"no paragraph {sid} / {title} / {words}")
 
 write(siddur, "siddur_sefard.json")

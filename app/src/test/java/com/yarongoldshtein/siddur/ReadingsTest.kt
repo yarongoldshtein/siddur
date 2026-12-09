@@ -104,15 +104,15 @@ class ReadingsTest {
     fun theReadingIsInTheText() {
         val monday = next(hebrew(5787, JewishDate.TEVES, 15), DayOfWeek.MONDAY)
         val c = content(Service.SHACHARIT, monday)
-        assertTrue(c.rows.any { it is Row.Text && it.item.isHeading && plainText(it.item.text).startsWith("פרשת") })
-        assertEquals(1, c.rows.count { it is Row.Text && it.item.isHeading && plainText(it.item.text).startsWith("פרשת") })
+        assertTrue(c.rows.any { it is Row.Text && it.item.isHeading && plainText(it.item.text).let { t -> t.startsWith("פרשת") && t != "פרשת ברכת כהנים" } })
+        assertEquals(1, c.rows.count { it is Row.Text && it.item.isHeading && plainText(it.item.text).let { t -> t.startsWith("פרשת") && t != "פרשת ברכת כהנים" } })
     }
 
     @Test
     fun readingsStayHiddenWhenEverythingIsShown() {
         val monday = next(hebrew(5787, JewishDate.TEVES, 15), DayOfWeek.MONDAY)
         val all = content(Service.SHACHARIT, monday, auto = false)
-        assertEquals(1, all.rows.count { it is Row.Text && it.item.isHeading && plainText(it.item.text).startsWith("פרשת") })
+        assertEquals(1, all.rows.count { it is Row.Text && it.item.isHeading && plainText(it.item.text).let { t -> t.startsWith("פרשת") && t != "פרשת ברכת כהנים" } })
         assertFalse(all.has("ויבא עמלק"))
     }
 

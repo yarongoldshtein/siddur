@@ -99,6 +99,54 @@ def classify(html):
     return "n" if len(text) > 90 else "i"
 
 
+def modah(html):
+    """Modeh Ani with the women's word too, as one line: מוֹדֶה / מוֹדָה אֲנִי."""
+    html = re.sub(r"מוֹדֶה</b>\s*<small>האשה אומרת: מוֹדָה</small>", "מוֹדֶה / מוֹדָה</b>", html)
+    return html.replace("<b>מוֹדֶה אֲנִי</b>", "<b>מוֹדֶה / מוֹדָה אֲנִי</b>", 1)
+
+
+def gender_slash(html):
+    """Where men and women say a different word in the morning blessings, both with a slash:
+    גּוֹי / גּוֹיָה, עֶבֶד / שִׁפְחָה, מוֹדֶה / מוֹדָה in אלהי נשמה."""
+    html = re.sub(r"(ע[\u0591-\u05C7]*ש[\u0591-\u05C7]*נ[\u0591-\u05C7]*י )(ג[\u0591-\u05C7]*ו[\u0591-\u05C7]*י):(?:\s*<small>האשה אומרת: <b>[^<]*</b></small>)?", r"\1\2 / גּוֹיָה:", html)
+    html = re.sub(r"(ע[\u0591-\u05C7]*ש[\u0591-\u05C7]*נ[\u0591-\u05C7]*י )(ע[\u0591-\u05C7]*ב[\u0591-\u05C7]*ד):(?:\s*<small>האשה אומרת: <b>[^<]*</b></small>)?", r"\1\2 / שִׁפְחָה:", html)
+    html = html.replace("מוֹדֶה <small>(<small>האשה אומרת</small> מוֹדָה)</small> אֲנִי", "מוֹדֶה / מוֹדָה אֲנִי")
+    if bare(html).startswith("אלהי נשמה"):
+        html = html.replace("מוֹדֶה אֲנִי", "מוֹדֶה / מוֹדָה אֲנִי", 1)
+    return html
+
+
+def bare(html):
+    """The words of a paragraph without tags, points and punctuation, for finding it by its opening."""
+    s = re.sub(r"[\u0591-\u05C7]", "", re.sub(r"<[^>]+>", " ", html)).replace("\u05BE", " ")
+    return " ".join(re.sub(r"[^\u05D0-\u05EA ]", " ", s).split())
+
+
+def edit_items(siddur, service, title, words, change=None):
+    """The paragraphs of a part that start with these words: changed, or removed when change is None.
+    Returns how many there were."""
+    sv = next(s for s in siddur["services"] if s["id"] == service)
+    part = next(p for p in sv["parts"] if p["title"] == title)
+    hit = [it for it in part["items"] if bare(it["t"]).startswith(words)]
+    if change is None:
+        part["items"] = [it for it in part["items"] if not any(it is h for h in hit)]
+    else:
+        for it in hit:
+            change(it)
+    return len(hit)
+
+
+def insert_before(siddur, service, title, words, new, nth=1):
+    """Puts an item before the nth paragraph of a part that starts with these words."""
+    sv = next(s for s in siddur["services"] if s["id"] == service)
+    part = next(p for p in sv["parts"] if p["title"] == title)
+    ats = [i for i, it in enumerate(part["items"]) if bare(it["t"]).startswith(words)]
+    at = ats[nth - 1] if len(ats) >= nth else None
+    if at is None:
+        sys.exit(f"no paragraph {service} / {title} / {words}")
+    part["items"].insert(at, new)
+
+
 def flatten(text):
     """The paragraphs of a section, in order, also when Sefaria nests them in sub-lists."""
     out = []
@@ -291,6 +339,10 @@ def write(siddur, name):
     """Writes app/src/main/assets/<name> and prints a summary."""
     out = os.path.join(ROOT, "app", "src", "main", "assets", name)
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    for sv in siddur["services"]:
+        for p in sv["parts"]:
+            for it in p["items"]:
+                it["t"] = gender_slash(it["t"])
     with open(out, "w", encoding="utf-8") as f:
         json.dump(siddur, f, ensure_ascii=False, separators=(",", ":"))
     for s in siddur["services"]:

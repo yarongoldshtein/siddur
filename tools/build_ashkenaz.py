@@ -165,7 +165,7 @@ shacharit_amidah = amidah("Shacharit", [
 ])
 
 shacharit = [
-    part("השכמת הבוקר", ash(P + "Modeh Ani"), ash(P + "Netilat Yadayim"), ash(P + "Asher Yatzar"),
+    part("השכמת הבוקר", ash(P + "Modeh Ani", skip={1}, transform=modah), ash(P + "Netilat Yadayim"), ash(P + "Asher Yatzar"),
          ash(P + "Elokai Neshama")),
     part("ציצית וברכות התורה", ash(P + "Tzitzit"), ash(P + "Torah Blessings"), ash(P + "Torah Study")),
     part("טלית ותפילין", ash(P + "Tallit"), ash(P + "Tefillin")),
