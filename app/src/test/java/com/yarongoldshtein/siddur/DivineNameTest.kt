@@ -18,10 +18,6 @@ class DivineNameTest {
         assertEquals("אֱלֹקֵינוּ", c("אֱלֹהֵינוּ"))
         assertEquals("וֵאלֹקֵי", c("וֵאלֹהֵי"))
         assertEquals("אֱלוֹקַּ", c("אֱלוֹהַּ"))
-        assertEquals("קֵל", c("אֵל"))
-        assertEquals("הָקֵל", c("הָאֵל"))
-        assertEquals("קָהּ", c("יָהּ"))
-        assertEquals("הַלְלוּקָהּ", c("הַלְלוּיָהּ"))
         assertEquals("אֲדֹ-נָי", c("אֲדֹנָי"))
         assertEquals("לַאדֹ-נָי", c("לַאדֹנָי"))
         assertEquals("שַׁ-דַּי", c("שַׁדַּי"))
@@ -29,7 +25,7 @@ class DivineNameTest {
 
     @Test
     fun ordinaryWordsAreKept() {
-        listOf("אֶל", "אַל", "וְאַל", "אֲדֹנִי", "הָיָה", "וְהָיָה", "שָׂדָי", "אֵלֶּה", "הָאֵלֶּה", "יִשְׂרָאֵל", "ה'", "צְבָאוֹת", "שְׁאֵלָה", "שִׁבְיָהּ")
+        listOf("אֶל", "אַל", "וְאַל", "אֲדֹנִי", "הָיָה", "וְהָיָה", "שָׂדָי", "אֵלֶּה", "הָאֵלֶּה", "יִשְׂרָאֵל", "ה'", "צְבָאוֹת", "שְׁאֵלָה", "שִׁבְיָהּ", "הַלְלוּיָהּ", "הַלְ֒לוּיָהּ", "אֵל", "הָאֵל", "יָהּ")
             .forEach { assertEquals(it, c(it)) }
     }
 
@@ -55,15 +51,11 @@ class DivineNameTest {
         val elohim = Regex("[והבלמשכד]*אלה(ים|י|ינו|יך|יכם|יכן|יהם|יו|יה|ך|נו)")
         val leftElohim = after.filter { elohim.matches(bare(it)) }.toSet()
         assertTrue("left: $leftElohim", leftElohim.isEmpty())
-        val leftEl = after.filter { Regex("[והבלמשכד]*אל").matches(bare(it)) && 'ֵ' in it.substring(0, it.indexOf('ל')) }.toSet()
-        assertTrue("left: $leftEl", leftEl.isEmpty())
-        val leftYah = after.filter { Regex("[ובלכ]?יה|הללויה").matches(bare(it)) && 'ּ' in it.substringAfterLast('ה') }.toSet()
-        assertTrue("left: $leftYah", leftYah.isEmpty())
         val leftAdny = after.filter { Regex("[והבלמשכד]*אדני").matches(bare(it)) && 'ָ' in it.substringAfter('נ') }.toSet()
         assertTrue("left: $leftAdny", leftAdny.isEmpty())
 
         // Ordinary words are as many after as before.
-        listOf("אֶל", "אַל", "הָיָה", "אֲדֹנִי", "אֵלֶּה").forEach { w ->
+        listOf("אֶל", "אַל", "הָיָה", "אֲדֹנִי", "אֵלֶּה", "אֵל", "יָהּ").forEach { w ->
             assertEquals(w, before.count { it == w }, after.count { it == w })
         }
         // And there were Names to censor.

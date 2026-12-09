@@ -1,8 +1,8 @@
 package com.yarongoldshtein.siddur
 
 /**
- * Writes the Divine Names as many siddurim print them: ה׳, אלוקים, קל, קה, אדו-ני, שד-י.
- * The vowels tell a Name from an ordinary word (אֵל from אֶל, אֲדֹנָי from אֲדֹנִי, יָהּ from הָיָה).
+ * Writes the Divine Names as many siddurim print them: ה׳, אלוקים, אדו-ני, שד-י. אֵל and יָהּ stay as written.
+ * The vowels tell a Name from an ordinary word (אֲדֹנָי from אֲדֹנִי, שַׁדַּי from שָׂדָי).
  */
 object DivineName {
     /** A Hebrew word: letters and their marks; the maqaf and punctuation separate words. */
@@ -12,13 +12,9 @@ object DivineName {
     private val YHWH = Regex("${PREFIX}יהוה")
     private val ELOHIM = Regex("${PREFIX}אלה(ים|י|ינו|יך|יכם|יכן|יהם|יו|יה|ך|נו)")
     private val ELOAH = Regex("${PREFIX}אלוה")
-    private val EL = Regex("${PREFIX}אל")
-    /** At most one prefix: שִׁבְיָהּ ("her captivity") is not the Name. */
-    private val YAH = Regex("([ובלכ]?)יה|הללויה")
     private val ADNY = Regex("${PREFIX}אדני")
     private val SHADAI = Regex("${PREFIX}שדי")
 
-    private const val TSERE = 'ֵ'
     private const val KAMATZ = 'ָ'
     private const val DAGESH = 'ּ'
     private const val SHIN_DOT = 'ׁ'
@@ -56,13 +52,6 @@ object DivineName {
         YHWH.matchEntire(bare)?.let { return join(ls.take(prefix(it))) + "ה׳" }
         ELOHIM.matchEntire(bare)?.let { ls[prefix(it) + 2].c = 'ק'; return join(ls) }
         ELOAH.matchEntire(bare)?.let { ls[prefix(it) + 3].c = 'ק'; return join(ls) }
-        EL.matchEntire(bare)?.let {
-            val k = prefix(it)
-            if (TSERE in ls[k].marks) { ls[k].c = 'ק'; return join(ls) }
-        }
-        YAH.matchEntire(bare)?.let {
-            if (DAGESH in ls.last().marks && KAMATZ in ls[ls.size - 2].marks) { ls[ls.size - 2].c = 'ק'; return join(ls) }
-        }
         ADNY.matchEntire(bare)?.let {
             val k = prefix(it)
             if (KAMATZ in ls[k + 2].marks) return join(ls.take(k + 2)) + "-" + join(ls.drop(k + 2))

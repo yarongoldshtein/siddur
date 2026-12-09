@@ -52,7 +52,7 @@ fun SettingsScreen(store: SettingsStore, onBack: () -> Unit) {
             SwitchRow(
                 "צנזור השם",
                 s.censorName,
-                subtitle = "שמות הקודש כמו בסידורים רבים: ה׳, אלוקים, קל, קה, אדו-ני, שד-י",
+                subtitle = "שמות הקודש כמו בסידורים רבים: ה׳, אלוקים, אדו-ני, שד-י",
             ) { v -> store.update { it.copy(censorName = v) } }
             SwitchRow("המסך נשאר דולק בזמן התפילה", s.keepScreenOn) { v -> store.update { it.copy(keepScreenOn = v) } }
 
