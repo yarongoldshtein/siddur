@@ -381,6 +381,7 @@ def write(siddur, name):
             for it in p["items"]:
                 if it["k"] in "in":
                     it["t"] = NUN_PLURAL.sub(r"\1ים", it["t"])
+                    it["t"] = re.sub(r"(?<![\u05D0-\u05EA\u0591-\u05C7])תחנה(?![\u05D0-\u05EA\u0591-\u05C7])", "תחינה", it["t"])  # full spelling
                 it["t"] = gender_slash(it["t"])
     with open(out, "w", encoding="utf-8") as f:
         json.dump(siddur, f, ensure_ascii=False, separators=(",", ":"))
