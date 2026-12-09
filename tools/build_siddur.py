@@ -306,6 +306,22 @@ if edit_items(siddur, "shacharit", "ברכות השחר", "ברוך אתה יה�
 if edit_items(siddur, "shacharit", "קריאת שמע וברכותיה", "לאל ברוך נעימות",
               lambda it: it.update(t=re.sub(r" \(ו[\u0591-\u05C7]*ה[\u0591-\u05C7]*ת[\u0591-\u05C7]*ק[^()]*\)", "", it["t"]))) != 1:
     sys.exit("no לאל ברוך נעימות")
+# ברכת כהנים: a real heading, and the chazan says it only when no kohanim go up to bless.
+for title in ("עמידה", "מוסף לראש חודש", "מוסף לחול המועד"):
+    part = next(p for p in siddur["services"][0]["parts"] if p["title"] == title)
+    its = part["items"]
+    at = next(i for i, it in enumerate(its) if it["k"] == "i" and bare(it["t"]) == "שליח ציבור"
+              and bare(its[i + 1]["t"]).startswith("אלהינו ואלהי אבותינו ברכנו בברכה"))
+    its[at] = item("i", "שליח ציבור, כשאין כהנים עולים לדוכן:", None)
+    if bare(its[at - 1]["t"]) == "ברכת כהנים":
+        its[at - 1] = item("h", "ברכת כהנים", None)
+    else:
+        its.insert(at, item("h", "ברכת כהנים", None))
+# In אלהי נצור, not the (יהי רצון... ושמח עדתך) in parentheses.
+for sid in ("shacharit", "mincha", "arvit"):
+    if edit_items(siddur, sid, "עמידה", "אלהי נצור", lambda it: it.update(t=re.sub(
+            r"\s*\((?=י[\u0591-\u05C7]*ה[\u0591-\u05C7]*י[\u0591-\u05C7]* ר)[^()]*\)", "", it["t"], count=1))) != 1:
+        sys.exit(f"no אלהי נצור in {sid}")
 # The thirteen principles' names between the verses of יגדל.
 for name in ["מציאות השם", "אחדות השם", "שאינו גוף", "קדמות השם", "שרק אותו ראוי לעבוד", "נבואה", "נבואת משה אמיתית",
              "תורה מן השמים", "נצחיות התורה", "השגחה", "שכר ועונש", "ביאת המשיח", "תחיית המתים"]:
