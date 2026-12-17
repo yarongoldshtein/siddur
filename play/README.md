@@ -6,6 +6,7 @@ Everything needed to publish Siddur Yomi on Google Play. Images are in this fold
 |---|---|
 | App ID | `com.yarongoldshtein.siddur` (permanent) |
 | Privacy policy | https://yarongoldshtein.github.io/siddur/privacy.html |
+| Feedback form | https://forms.gle/dDdne4rYxtTQwAxo7 (also in the app's Settings) |
 | Category | Books & Reference |
 | Price | **Free, no ads, no in-app purchases** |
 | Upload key | Kept on your computer, outside the repo – back it up (GitHub secrets `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_STORE_PASSWORD`) |
