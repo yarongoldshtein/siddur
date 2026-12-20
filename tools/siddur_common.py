@@ -846,6 +846,11 @@ def write(siddur, name):
                     it["t"] = "על הצדיקים"
         split_repetition(siddur, sv)
     public_domain.apply(siddur, name)
+    # A meteg right after a tsere looks like a segol in the phone's font: none in דברי אלה (ושמתם, והיו).
+    for sv in siddur["services"]:
+        for p in sv["parts"]:
+            for it in p["items"]:
+                it["t"] = re.sub("(\u05D1\u05B8\u05E8\u05B7\u05D9 \u05D0\u05B5)\u05BD(\u05DC)", r"\1\2", it["t"])
     with open(out, "w", encoding="utf-8") as f:
         json.dump(siddur, f, ensure_ascii=False, separators=(",", ":"))
     for s in siddur["services"]:
