@@ -66,7 +66,7 @@ def speakers(siddur, name):
 
 
 def sefard_arvit(siddur):
-    """ברכו after Arvit as a part of its own, said by the one who said Kaddish; no note on שיר למעלות."""
+    """ברכו after Arvit, every night, as a part of its own said by the one who said Kaddish; no note on שיר למעלות."""
     arvit = next(sv for sv in siddur["services"] if sv["id"] == "arvit")
     parts = arvit["parts"]
     for p in parts:
@@ -82,4 +82,4 @@ def sefard_arvit(siddur):
     barchu[0]["t"] = barchu[0]["t"].replace("<small>חזן:</small>", "<small>האומר קדיש:</small>")
     barchu[1]["t"] = barchu[1]["t"].replace("<small>קהל וחזן:</small>", "<small>הקהל, ואחריו האומר קדיש:</small>")
     intro = {"k": "i", "t": 'נוהגים שהאומר קדיש מוסיף "ברכו":', "g": 1, "m": 1}
-    parts.insert(at, {"title": "ברכו", "items": [intro] + barchu, "c": "!MOTZASH", "m": 1})
+    parts.insert(at, {"title": "ברכו", "items": [intro] + barchu, "m": 1})
