@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -124,6 +125,7 @@ fun PrayerScreen(store: SettingsStore, service: Service, onBack: () -> Unit) {
                     when (row) {
                         is Row.PartTitle -> PartTitleRow(row, settings.textScale)
                         is Row.Text -> TextRow(row, prayerStyle, settings.textScale)
+                        is Row.Skipped -> SkippedRow(row, settings.textScale)
                     }
                 }
                 item { Box(Modifier.height(96.dp)) }
@@ -213,6 +215,17 @@ private fun TextRow(row: Row.Text, prayerStyle: TextStyle, scale: Float) {
             }
         }
     }
+}
+
+/** One small grey line where a passage said on most weekdays is left out today, and why. */
+@Composable
+private fun SkippedRow(row: Row.Skipped, scale: Float) {
+    Text(
+        row.text,
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = (14 * scale).sp, fontStyle = FontStyle.Italic),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

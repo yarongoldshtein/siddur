@@ -261,8 +261,39 @@ class DayRules(
         if ("AYT" in flags) add("עשרת ימי תשובה")
         if ("HAVDALAH" in flags) add("מוצאי שבת: אתה חוננתנו")
         if ("OMER" in flags) add("ספירת העומר: היום ${calendar.dayOfOmer} לעומר")
-        if (service != Service.ARVIT && "TACHANUN" !in flags) add("אין אומרים תחנון")
+        if (service != Service.ARVIT && "TACHANUN" !in flags) add("אין אומרים תחנון: $skipReason")
         if (service == Service.SHACHARIT && "MON_THU" in flags && "TACHANUN" in flags) add(if (alone) "שני וחמישי: והוא רחום" else "שני וחמישי: והוא רחום וקריאת התורה")
+    }
+
+    /**
+     * Why what is said on an ordinary weekday (Tachanun, למנצח, מזמור לתודה) is left out today,
+     * for example "ראש חודש", or at Mincha "ערב שבת".
+     */
+    val skipReason: String by lazy {
+        val reason = when {
+            service != Service.MINCHA || !rules.isTachanunRecitedShacharis(calendar) -> reasonOf(calendar)
+            dayOfWeek == 6 -> "ערב שבת"
+            else -> reasonOf(jewishCalendar(date.plusDays(1)))?.let { "ערב $it" }
+        }
+        reason ?: "יום שאין אומרים בו תחנון"
+    }
+
+    /** The name of a day on which Tachanun is not said, or null when it has none. */
+    private fun reasonOf(c: JewishCalendar): String? {
+        val month = c.jewishMonth
+        val day = c.jewishDayOfMonth
+        return when {
+            c.dayOfWeek == 7 -> "שבת"
+            c.isRoshChodesh && c.isChanukah -> "ראש חודש וחנוכה"
+            c.isRoshChodesh -> "ראש חודש"
+            c.isChanukah -> "חנוכה"
+            c.yomTovIndex in NAMED_DAYS -> NAMED_DAYS[c.yomTovIndex]
+            c.isIsruChag -> "אסרו חג"
+            month == JewishDate.NISSAN -> "חודש ניסן"
+            month == JewishDate.TISHREI && day in 11..14 -> "בין יום כיפור לסוכות"
+            month == JewishDate.SIVAN && day < 14 -> if (inIsrael) "מראש חודש סיוון עד י״ב בו" else "מראש חודש סיוון עד י״ג בו"
+            else -> null
+        }
     }
 
     /** For example "יום שלישי, כ״ז כסלו תשפ״ז". */
@@ -319,6 +350,34 @@ class DayRules(
             "OVER_WINE" to "על היין",
             "OVER_FRUIT" to "על פירות משבעת המינים",
             "OVER_BOTH" to "על מזונות ויין",
+        )
+
+        /** Days with a name of their own on which Tachanun is not said, by [JewishCalendar.getYomTovIndex]. */
+        private val NAMED_DAYS = mapOf(
+            JewishCalendar.EREV_PESACH to "ערב פסח",
+            JewishCalendar.PESACH to "פסח",
+            JewishCalendar.CHOL_HAMOED_PESACH to "חול המועד פסח",
+            JewishCalendar.PESACH_SHENI to "פסח שני",
+            JewishCalendar.LAG_BAOMER to "ל״ג בעומר",
+            JewishCalendar.EREV_SHAVUOS to "ערב שבועות",
+            JewishCalendar.SHAVUOS to "שבועות",
+            JewishCalendar.TISHA_BEAV to "תשעה באב",
+            JewishCalendar.TU_BEAV to "ט״ו באב",
+            JewishCalendar.EREV_ROSH_HASHANA to "ערב ראש השנה",
+            JewishCalendar.ROSH_HASHANA to "ראש השנה",
+            JewishCalendar.EREV_YOM_KIPPUR to "ערב יום כיפור",
+            JewishCalendar.YOM_KIPPUR to "יום כיפור",
+            JewishCalendar.EREV_SUCCOS to "ערב סוכות",
+            JewishCalendar.SUCCOS to "סוכות",
+            JewishCalendar.CHOL_HAMOED_SUCCOS to "חול המועד סוכות",
+            JewishCalendar.HOSHANA_RABBA to "הושענא רבה",
+            JewishCalendar.SHEMINI_ATZERES to "שמיני עצרת",
+            JewishCalendar.SIMCHAS_TORAH to "שמחת תורה",
+            JewishCalendar.TU_BESHVAT to "ט״ו בשבט",
+            JewishCalendar.PURIM to "פורים",
+            JewishCalendar.SHUSHAN_PURIM to "שושן פורים",
+            JewishCalendar.PURIM_KATAN to "פורים קטן",
+            JewishCalendar.SHUSHAN_PURIM_KATAN to "שושן פורים קטן",
         )
 
         private val DAY_NAMES = listOf("ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי")

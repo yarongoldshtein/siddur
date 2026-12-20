@@ -77,7 +77,7 @@ class DivineNameTest {
     fun prayerScreenCensorsOnlyWhenChosen() {
         val rules = DayRules(LocalDate.of(2026, 12, 8), Service.SHACHARIT)
         fun text(censor: Boolean) = PrayerContent(SIDDUR.service(Service.SHACHARIT), rules, true, false, censor).rows
-            .joinToString(" ") { r -> when (r) { is Row.Text -> r.item.text; is Row.PartTitle -> r.title } }
+            .joinToString(" ") { r -> when (r) { is Row.Text -> r.item.text; is Row.PartTitle -> r.title; is Row.Skipped -> r.text } }
         val plain = text(false).filter { it in 'א'..'ת' || it == ' ' }
         val censored = text(true).filter { it in 'א'..'ת' || it == ' ' || it == '-' }
         assertTrue("יהוה" in plain)
