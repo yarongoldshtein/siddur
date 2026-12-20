@@ -14,6 +14,7 @@ import urllib.parse
 import urllib.request
 
 from public_domain import overlay as public_domain
+import kaddish
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "tools", ".cache")
@@ -849,6 +850,9 @@ def write(siddur, name):
                     it["t"] = "על הצדיקים"
         split_repetition(siddur, sv)
     public_domain.apply(siddur, name)
+    kaddish.speakers(siddur, name)
+    if name == "siddur_sefard.json":
+        kaddish.sefard_arvit(siddur)
     # A meteg right after a tsere looks like a segol in the phone's font: none in דברי אלה (ושמתם, והיו).
     for sv in siddur["services"]:
         for p in sv["parts"]:
