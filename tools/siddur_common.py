@@ -831,6 +831,9 @@ def write(siddur, name):
             # After mark_minyan, so the heading is hidden with the passage when praying alone.
             mark_modim_derabanan(p["items"])
             for it in p["items"]:
+                if it["k"] == "p" and bare(it["t"]).replace(" ", "") == "ישלצרףאלהיכםלאמת":  # an instruction, printed as prayer
+                    # What the chazan repeats aloud follows, under "שליח ציבור:", with a minyan.
+                    it.update(k="i", t='צריך לצרף את המילה "אֱמֶת" ל"ה\' אלהיכם":')
                 if it["k"] in "in":
                     it["t"] = modern_spelling(it["t"])
                 it["t"] = gender_slash(it["t"])
